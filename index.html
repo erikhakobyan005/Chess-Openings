@@ -3,23 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OpeningBoss — Тренажер шахматных дебютов</title>
+  <meta name="theme-color" content="#262421" />
+  <title>OpeningBoss — Тренажёр дебютов</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <style>
     :root {
-      --bg: #101318;
-      --panel: #191e26;
-      --panel-2: #222934;
-      --border: #2c3544;
-      --text: #eef2f7;
-      --muted: #98a4b5;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --sq-light: #e8d8c0;
-      --sq-dark: #a67c52;
+      --bg: #262421;
+      --panel: #302e2b;
+      --panel-2: #3b3834;
+      --border: #44413c;
+      --text: #f3f3f2;
+      --muted: #aba8a3;
+      --accent: #81b64c;
+      --accent-dark: #5d8a31;
+      --blue: #4a90e2;
+      --red: #ca3431;
+      --amber: #e69d2a;
+      --book: #a88865;
+      --sq-light: #eeeed2;
+      --sq-dark: #769656;
+      --sq-coord-l: #769656;
+      --sq-coord-d: #eeeed2;
+    }
+
+    body.theme-wood {
+      --sq-light: #e8d8c0; --sq-dark: #a67c52;
+      --sq-coord-l: #855e3a; --sq-coord-d: #f3e6d3;
+    }
+    body.theme-blue {
+      --sq-light: #dee3e6; --sq-dark: #6f8fa6;
+      --sq-coord-l: #557388; --sq-coord-d: #edf1f4;
+    }
+    body.theme-slate {
+      --sq-light: #cdd1d6; --sq-dark: #5c6670;
+      --sq-coord-l: #454d56; --sq-coord-d: #e5e8ec;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,15 +51,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
 
     /* ===== HEADER ===== */
     header {
-      background: var(--panel);
+      background: #211f1c;
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
       display: flex;
@@ -57,57 +70,62 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex: 1;
       min-width: 0;
     }
 
     .logo {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.3px;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     .logo span { color: var(--accent); }
 
     .header-stats {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-size: 12px;
       color: var(--muted);
     }
 
     .stat-pill {
-      background: var(--bg);
+      background: var(--panel);
       border: 1px solid var(--border);
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 7px;
       white-space: nowrap;
+      font-weight: 600;
     }
     .stat-pill strong { color: var(--text); }
+    .stat-pill.goal-done { border-color: var(--accent); color: #b9e48e; }
 
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      background: var(--bg);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--panel);
       padding: 3px;
       border-radius: 9px;
       border: 1px solid var(--border);
       gap: 3px;
       width: 100%;
-      max-width: 380px;
+      max-width: 440px;
     }
 
     .mode-tab {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 7px 6px;
+      padding: 7px 4px;
       border-radius: 6px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
+      font-weight: 700;
+      font-size: 12px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -116,6 +134,7 @@
     .mode-tab.active {
       background: var(--accent);
       color: #fff;
+      box-shadow: 0 2px 0 var(--accent-dark);
     }
 
     /* ===== MOBILE PICKER BAR ===== */
@@ -133,7 +152,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       cursor: pointer;
     }
     .mobile-current-pill .m-title {
@@ -155,9 +174,9 @@
     /* ===== MAIN LAYOUT ===== */
     .layout {
       display: grid;
-      grid-template-columns: 310px minmax(0, 520px) minmax(0, 340px);
+      grid-template-columns: 315px minmax(0, 510px) minmax(0, 345px);
       gap: 14px;
-      padding: 14px;
+      padding: 12px;
       max-width: 1240px;
       width: 100%;
       margin: 0 auto;
@@ -175,11 +194,11 @@
       max-width: 100%;
     }
 
-    /* ===== CATALOG SIDEBAR / MOBILE DRAWER ===== */
+    /* ===== CATALOG SIDEBAR / DRAWER ===== */
     .sidebar {
       display: flex;
       flex-direction: column;
-      height: calc(100vh - 90px);
+      height: calc(100vh - 86px);
       min-height: 520px;
     }
 
@@ -191,6 +210,7 @@
       border-bottom: 1px solid var(--border);
       font-weight: 700;
       font-size: 16px;
+      background: #211f1c;
     }
 
     .sidebar-header {
@@ -198,7 +218,7 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .search-input {
@@ -206,33 +226,29 @@
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
       font-size: 14px;
       outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
 
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 5px; }
 
     .chip {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 7px;
       font-size: 12px;
       cursor: pointer;
       font-weight: 600;
     }
     .chip.active {
-      background: rgba(59, 130, 246, 0.22);
+      background: rgba(129, 182, 76, 0.2);
       border-color: var(--accent);
-      color: #93c5fd;
+      color: #c5e8a0;
     }
 
     .openings-list {
@@ -243,30 +259,72 @@
     }
 
     .opening-item {
-      padding: 10px;
-      border-radius: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
       cursor: pointer;
       border: 1px solid transparent;
       margin-bottom: 4px;
+      background: rgba(0, 0, 0, 0.1);
     }
     .opening-item:hover { background: var(--panel-2); }
     .opening-item.active {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(129, 182, 76, 0.16);
+      border-color: rgba(129, 182, 76, 0.55);
     }
 
-    .opening-title-ru {
-      font-size: 14px;
-      font-weight: 600;
+    .opening-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
     }
-    .opening-meta {
+
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px;
+      color: #6b6863;
+      flex-shrink: 0;
+    }
+    .star-btn.fav { color: #f5b938; }
+
+    .opening-title-ru {
+      font-size: 13.5px;
+      font-weight: 700;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .mastery-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .mastery-bar {
+      flex: 1;
+      height: 5px;
+      background: #1f1d1a;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .mastery-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+    .mastery-pct {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 3px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .badge {
@@ -277,45 +335,104 @@
       color: var(--muted);
       white-space: nowrap;
       flex-shrink: 0;
+      font-weight: 600;
     }
-    .badge.done { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-    .badge.blue { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .badge.done { background: rgba(129, 182, 76, 0.22); color: #b9e48e; }
+    .badge.green { background: rgba(129, 182, 76, 0.22); color: #b9e48e; }
 
-    /* ===== CENTER: BOARD + EXPLANATION ===== */
+    /* ===== CENTER: COACH + BOARD ===== */
     .board-column {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       align-items: center;
       width: 100%;
       min-width: 0;
     }
 
-    .status-banner {
+    /* Chess.com-style Coach Bubble */
+    .coach-bar {
       width: 100%;
+      max-width: 495px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
       background: var(--panel);
       border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .coach-bar.ok { border-color: var(--accent); background: rgba(129, 182, 76, 0.12); }
+    .coach-bar.err { border-color: var(--red); background: rgba(202, 52, 49, 0.14); }
+    .coach-bar.play { border-color: var(--amber); background: rgba(230, 157, 42, 0.12); }
+
+    .coach-avatar {
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
-      padding: 9px 12px;
+      background: linear-gradient(135deg, #4b6e28, var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+    }
+    .coach-bar.err .coach-avatar { background: linear-gradient(135deg, #8e1f1d, var(--red)); }
+    .coach-bar.play .coach-avatar { background: linear-gradient(135deg, #9a6411, var(--amber)); }
+
+    .coach-body { flex: 1; min-width: 0; }
+    .coach-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 1.35;
+      gap: 6px;
+      margin-bottom: 3px;
     }
-    .status-banner.ok { border-color: var(--green); background: rgba(34, 197, 94, 0.13); }
-    .status-banner.err { border-color: var(--red); background: rgba(239, 68, 68, 0.13); }
-    .status-banner.play { border-color: var(--amber); background: rgba(245, 158, 11, 0.13); }
+    .coach-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #c5e8a0;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .coach-bar.err .coach-name { color: #fca5a5; }
+    .coach-bar.play .coach-name { color: #fcd34d; }
 
+    .coach-step {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .coach-text {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .coach-actions {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .coach-actions.visible { display: flex; }
+
+    /* Board Wrapper */
     .board-wrap {
       position: relative;
       width: 100%;
-      max-width: min(calc(100vw - 20px), 500px);
+      max-width: min(calc(100vw - 18px), 495px);
       aspect-ratio: 1 / 1;
-      border-radius: 8px;
+      border-radius: 7px;
       overflow: hidden;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
       user-select: none;
       touch-action: manipulation;
     }
@@ -337,64 +454,70 @@
     }
     .sq.light { background: var(--sq-light); }
     .sq.dark { background: var(--sq-dark); }
-    .sq.selected { box-shadow: inset 0 0 0 3px rgba(59, 130, 246, 0.95); }
-    .sq.last-move { background-image: linear-gradient(rgba(234, 179, 8, 0.44), rgba(234, 179, 8, 0.44)); }
+    .sq.selected { box-shadow: inset 0 0 0 3px rgba(255, 224, 71, 0.95); background-image: linear-gradient(rgba(255, 235, 59, 0.42), rgba(255, 235, 59, 0.42)); }
+    .sq.last-move { background-image: linear-gradient(rgba(246, 246, 105, 0.48), rgba(246, 246, 105, 0.48)); }
+
+    /* Strategic Plan Square Highlights */
+    .sq.plan-red { box-shadow: inset 0 0 0 100px rgba(202, 52, 49, 0.42); }
+    .sq.plan-green { box-shadow: inset 0 0 0 100px rgba(129, 182, 76, 0.45); }
+    .sq.plan-amber { box-shadow: inset 0 0 0 100px rgba(230, 157, 42, 0.42); }
+    .sq.plan-blue { box-shadow: inset 0 0 0 100px rgba(74, 144, 226, 0.42); }
+
     .sq.flash-err { animation: flashRed 0.45s ease; }
     .sq.flash-ok { animation: flashGreen 0.45s ease; }
 
     @keyframes flashRed {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239,68,68,0); }
-      40% { box-shadow: inset 0 0 0 100px rgba(239,68,68,0.68); }
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(202,52,49,0); }
+      40% { box-shadow: inset 0 0 0 100px rgba(202,52,49,0.72); }
     }
     @keyframes flashGreen {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(34,197,94,0); }
-      40% { box-shadow: inset 0 0 0 100px rgba(34,197,94,0.45); }
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(129,182,76,0); }
+      40% { box-shadow: inset 0 0 0 100px rgba(129,182,76,0.52); }
     }
 
     .sq-dot {
-      width: 28%;
-      height: 28%;
+      width: 30%;
+      height: 30%;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.26);
+      background: rgba(0, 0, 0, 0.22);
       pointer-events: none;
     }
     .sq-ring {
       position: absolute;
-      inset: 6%;
-      border: 3px solid rgba(0, 0, 0, 0.28);
+      inset: 5%;
+      border: 4px solid rgba(0, 0, 0, 0.24);
       border-radius: 50%;
       pointer-events: none;
     }
 
     .coord-rank {
       position: absolute;
-      top: 1px;
-      left: 2px;
-      font-size: 9px;
-      font-weight: 700;
-      opacity: 0.75;
+      top: 2px;
+      left: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
       pointer-events: none;
     }
     .coord-file {
       position: absolute;
       bottom: 1px;
-      right: 2px;
-      font-size: 9px;
-      font-weight: 700;
-      opacity: 0.75;
+      right: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
       pointer-events: none;
     }
-    .sq.light .coord-rank, .sq.light .coord-file { color: #7a5738; }
-    .sq.dark .coord-rank, .sq.dark .coord-file { color: #f0e2cc; }
+    .sq.light .coord-rank, .sq.light .coord-file { color: var(--sq-coord-l); }
+    .sq.dark .coord-rank, .sq.dark .coord-file { color: var(--sq-coord-d); }
 
     .piece-img {
-      width: 88%;
-      height: 88%;
+      width: 90%;
+      height: 90%;
       object-fit: contain;
       pointer-events: none;
       z-index: 2;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
     }
+    .piece-img.anim-hidden { opacity: 0; }
     .piece-fallback {
       font-size: clamp(24px, 7vw, 44px);
       line-height: 1;
@@ -404,42 +527,99 @@
     .piece-fallback.w { color: #fff; text-shadow: 0 1px 3px #000; }
     .piece-fallback.b { color: #111; }
 
+    /* Smooth Sliding Piece Overlay */
+    .anim-piece {
+      position: absolute;
+      width: 12.5%;
+      height: 12.5%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 12;
+      transition: transform 0.17s cubic-bezier(0.2, 0.85, 0.25, 1);
+      will-change: transform;
+    }
+    .anim-piece img { width: 90%; height: 90%; object-fit: contain; }
+
+    /* Chess.com Move Quality Badge on Square */
+    .move-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      z-index: 8;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      animation: badgePop 0.22s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0.3); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .move-badge.book { background: var(--book); }
+    .move-badge.best { background: var(--accent); }
+    .move-badge.mistake { background: var(--red); }
+    .move-badge.hint { background: var(--blue); }
+
     .arrow-layer {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 6;
     }
 
-    /* Live Move Explanation Box */
-    .explain-box {
+    /* Continue Playing Banner with Bot Picker */
+    .continue-cta {
+      display: none;
       width: 100%;
-      max-width: 500px;
-      background: rgba(59, 130, 246, 0.09);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: 10px;
+      max-width: 495px;
+      background: linear-gradient(135deg, rgba(129, 182, 76, 0.18), rgba(230, 157, 42, 0.16));
+      border: 1px solid rgba(129, 182, 76, 0.55);
+      border-radius: 12px;
       padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.45;
+      flex-direction: column;
+      gap: 8px;
     }
-    .explain-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #93c5fd;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .continue-cta.visible { display: flex; }
+
+    .bot-picker-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
     }
+    .bot-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 5px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .bot-card.active {
+      border-color: var(--accent);
+      background: rgba(129, 182, 76, 0.2);
+    }
+    .bot-card .b-ico { font-size: 18px; display: block; }
+    .bot-card .b-name { font-size: 11.5px; font-weight: 700; display: block; margin-top: 2px; }
+    .bot-card .b-elo { font-size: 10.5px; color: var(--muted); }
 
     /* Controls */
     .controls-bar {
       width: 100%;
-      max-width: 500px;
+      max-width: 495px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -450,46 +630,36 @@
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 11px;
+      padding: 8px 11px;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      min-height: 38px;
+      min-height: 36px;
     }
     .btn:hover { background: var(--panel-2); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.success { background: var(--green); border-color: var(--green); color: #052e16; }
-    .btn.amber { background: var(--amber); border-color: var(--amber); color: #1c1100; }
-    .btn.active { border-color: var(--accent); color: #93c5fd; background: rgba(59, 130, 246, 0.18); }
-    .btn.small { padding: 5px 9px; font-size: 12px; min-height: 32px; }
-
-    /* Continue banner after opening ends */
-    .continue-cta {
-      display: none;
-      width: 100%;
-      max-width: 500px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(34, 197, 94, 0.14));
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      border-radius: 10px;
-      padding: 10px 12px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--accent-dark);
     }
-    .continue-cta.visible { display: flex; }
+    .btn.primary:hover { background: #8ec456; }
+    .btn.amber { background: var(--amber); border-color: var(--amber); color: #1b1100; }
+    .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn.active { border-color: var(--accent); color: #c5e8a0; background: rgba(129, 182, 76, 0.2); }
+    .btn.small { padding: 5px 8px; font-size: 12px; min-height: 30px; }
 
-    /* ===== RIGHT PANEL: INFO, GUIDE & VARIATIONS ===== */
+    /* ===== RIGHT PANEL ===== */
     .right-panel {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      height: calc(100vh - 90px);
+      height: calc(100vh - 86px);
       min-height: 520px;
       min-width: 0;
     }
@@ -497,7 +667,7 @@
     .sub-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      background: var(--bg);
+      background: #211f1c;
       padding: 3px;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -518,12 +688,7 @@
     }
     .sub-tab.active { background: var(--panel-2); color: var(--text); }
 
-    .tab-pane {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      min-height: 0;
-    }
+    .tab-pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
     .tab-pane.active { display: flex; }
 
     .guide-card {
@@ -531,9 +696,9 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.48;
     }
     .guide-section {
       background: var(--bg);
@@ -542,8 +707,8 @@
       padding: 9px 11px;
     }
     .guide-section h4 {
-      font-size: 12px;
-      color: #93c5fd;
+      font-size: 11.5px;
+      color: #c5e8a0;
       margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.3px;
@@ -556,7 +721,7 @@
       padding: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
-      line-height: 1.8;
+      line-height: 1.85;
       overflow-y: auto;
       display: flex;
       flex-wrap: wrap;
@@ -565,23 +730,14 @@
       flex: 1;
     }
 
-    .move-token {
-      padding: 1px 5px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
+    .move-token { padding: 1px 5px; border-radius: 4px; cursor: pointer; }
     .move-token:hover { background: var(--panel-2); }
     .move-token.active { background: var(--accent); color: #fff; font-weight: 700; }
-    .move-token.sparring-move { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
-    .move-token.hidden-move { color: transparent; background: #262e3a; user-select: none; }
+    .move-token.sparring-move { background: rgba(230, 157, 42, 0.22); color: #fcd34d; }
+    .move-token.hidden-move { color: transparent; background: #3b3834; user-select: none; }
     .move-num { color: var(--muted); }
 
-    .variations-card {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
+    .variations-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .variations-header {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -610,8 +766,8 @@
     }
     .var-item:hover { background: var(--panel-2); }
     .var-item.active {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(129, 182, 76, 0.16);
+      border-color: rgba(129, 182, 76, 0.55);
     }
     .var-moves-preview {
       font-size: 11px;
@@ -622,13 +778,15 @@
       margin-top: 2px;
     }
 
-    .quiz-panel {
-      padding: 12px;
+    /* Traps & Quiz Panels */
+    .special-panel {
       display: none;
       flex-direction: column;
-      gap: 10px;
+      flex: 1;
+      min-height: 0;
     }
-    .quiz-panel.visible { display: flex; }
+    .special-panel.visible { display: flex; }
+
     .quiz-option {
       text-align: left;
       background: var(--bg);
@@ -637,33 +795,26 @@
       padding: 11px 12px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 13.5px;
       width: 100%;
     }
-    .quiz-option.correct { border-color: var(--green); background: rgba(34, 197, 94, 0.22); }
-    .quiz-option.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.22); }
+    .quiz-option.correct { border-color: var(--accent); background: rgba(129, 182, 76, 0.25); }
+    .quiz-option.wrong { border-color: var(--red); background: rgba(202, 52, 49, 0.25); }
 
-    .loading-box {
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .loading-box { padding: 20px; text-align: center; color: var(--muted); font-size: 13px; }
 
-    /* ===== MOBILE RESPONSIVE (< 1024px) ===== */
+    /* ===== MOBILE RESPONSIVE ===== */
     @media (max-width: 1024px) {
-      header { padding: 8px 10px; }
+      header { padding: 7px 9px; }
       .mode-tabs { max-width: 100%; }
-
       .mobile-picker-bar { display: flex; }
 
       .layout {
         grid-template-columns: minmax(0, 1fr);
-        padding: 8px 10px 24px;
-        gap: 10px;
+        padding: 8px 9px 26px;
+        gap: 9px;
       }
 
-      /* Turn catalog into a full-screen slide drawer */
       .sidebar {
         display: none;
         position: fixed;
@@ -678,11 +829,7 @@
       .sidebar.drawer-open { display: flex; }
       .drawer-top { display: flex; }
 
-      .right-panel {
-        height: auto;
-        min-height: 0;
-      }
-
+      .right-panel { height: auto; min-height: 0; }
       .variations-list { max-height: 360px; }
       .moves-box { max-height: 220px; }
       .guide-card { max-height: 360px; }
@@ -695,19 +842,21 @@
   <div class="header-top-row">
     <div class="logo">♟️ Opening<span>Boss</span></div>
     <div class="header-stats">
-      <div class="stat-pill">Выучено: <strong id="statLearned">0</strong></div>
-      <div class="stat-pill">🔥 <strong id="statStreak">0</strong></div>
+      <div class="stat-pill" id="goalPill" title="Дневная цель">🎯 <strong id="statGoal">0/5</strong></div>
+      <div class="stat-pill" title="Серия без ошибок">🔥 <strong id="statStreak">0</strong></div>
+      <button class="btn small" id="btnTheme" title="Сменить тему доски">🎨</button>
       <button class="btn small" id="btnSound" title="Звук">🔊</button>
     </div>
   </div>
   <div class="mode-tabs">
     <button class="mode-tab active" data-mode="study">Изучение</button>
     <button class="mode-tab" data-mode="practice">Практика</button>
+    <button class="mode-tab" data-mode="traps">⚡ Ловушки</button>
     <button class="mode-tab" data-mode="quiz">Угадай</button>
   </div>
 </header>
 
-<!-- Mobile Opening Selector Bar -->
+<!-- Mobile Opening Selector -->
 <div class="mobile-picker-bar" id="mobilePickerBar">
   <div class="mobile-current-pill" id="btnOpenDrawerCard">
     <div class="m-title" id="mobileOpeningTitle">Загрузка дебютов...</div>
@@ -724,10 +873,11 @@
       <button class="btn small" id="btnCloseDrawer">✕ Закрыть</button>
     </div>
     <div class="sidebar-header">
-      <input type="text" id="searchInput" class="search-input" placeholder="Поиск: Каро-Канн, Сицилианская, Лондон..." />
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск: Каро-Канн, Лондон, Сицилианская..." />
       <div class="filter-row" id="scopeFilters">
-        <button class="chip active" data-scope="rich20">Топ (20+ вариаций)</button>
-        <button class="chip" data-scope="all">Все дебюты</button>
+        <button class="chip active" data-scope="rich20">Топ (20+ вар.)</button>
+        <button class="chip" data-scope="fav">⭐ Мой репертуар</button>
+        <button class="chip" data-scope="all">Все</button>
       </div>
       <div class="filter-row" id="moveFilters">
         <button class="chip active" data-first="all">Все</button>
@@ -743,56 +893,77 @@
     </div>
   </aside>
 
-  <!-- CENTER: Board & Controls -->
+  <!-- CENTER: Coach + Chessboard + Controls -->
   <section class="board-column">
-    <div class="status-banner" id="statusBanner">
-      <span id="statusText">Листай ходы вперёд, чтобы изучить идею каждого хода</span>
-      <span id="stepCounter" style="color: var(--muted); font-weight: 700; white-space: nowrap;">0 / 0</span>
+    <!-- Chess.com Coach Speech Bubble -->
+    <div class="coach-bar" id="coachBar">
+      <div class="coach-avatar" id="coachAvatar">🧑‍🏫</div>
+      <div class="coach-body">
+        <div class="coach-header">
+          <span class="coach-name" id="coachName">Тренер</span>
+          <span class="coach-step" id="stepCounter">0 / 0</span>
+        </div>
+        <div class="coach-text" id="coachText">Выбери дебют и нажми «Вперёд» — я разберу смысл каждого хода.</div>
+        <div class="coach-actions" id="coachActions"></div>
+      </div>
     </div>
 
-    <div class="board-wrap">
+    <!-- Chessboard -->
+    <div class="board-wrap" id="boardWrap">
       <div class="board-grid" id="boardGrid"></div>
       <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800">
         <defs>
           <marker id="arrowhead-green" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
-            <polygon points="0 0, 4 2, 0 4" fill="rgba(34, 197, 94, 0.9)" />
+            <polygon points="0 0, 4 2, 0 4" fill="rgba(129, 182, 76, 0.92)" />
           </marker>
           <marker id="arrowhead-blue" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
-            <polygon points="0 0, 4 2, 0 4" fill="rgba(59, 130, 246, 0.9)" />
+            <polygon points="0 0, 4 2, 0 4" fill="rgba(74, 144, 226, 0.92)" />
           </marker>
           <marker id="arrowhead-amber" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
-            <polygon points="0 0, 4 2, 0 4" fill="rgba(245, 158, 11, 0.9)" />
+            <polygon points="0 0, 4 2, 0 4" fill="rgba(230, 157, 42, 0.92)" />
+          </marker>
+          <marker id="arrowhead-red" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
+            <polygon points="0 0, 4 2, 0 4" fill="rgba(202, 52, 49, 0.92)" />
           </marker>
         </defs>
       </svg>
     </div>
 
-    <!-- Continue playing banner (appears at end of opening) -->
+    <!-- Continue Playing Banner with Bot Rating Picker -->
     <div class="continue-cta" id="continueCta">
-      <div style="font-size:13px; line-height:1.35;">
-        <strong>Дебют завершён!</strong> Хочешь закрепить позицию и разыграть ещё несколько ходов против бота?
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-size:13px; font-weight:700;">⚔️ Продолжи позицию против бота:</span>
+        <button class="btn primary small" id="btnStartSparring">Играть дальше ▶</button>
       </div>
-      <button class="btn amber" id="btnStartSparring">⚔️ Играть дальше</button>
-    </div>
-
-    <!-- Move Explanation Box -->
-    <div class="explain-box" id="explainBox">
-      <div class="explain-label">
-        <span id="explainTitle">💡 Объяснение хода</span>
-        <span id="explainMoveBadge" style="color: var(--text);"></span>
+      <div class="bot-picker-row" id="botPickerRow">
+        <button class="bot-card" data-bot="800">
+          <span class="b-ico">🙂</span>
+          <span class="b-name">Макс</span>
+          <span class="b-elo">800</span>
+        </button>
+        <button class="bot-card active" data-bot="1200">
+          <span class="b-ico">🧐</span>
+          <span class="b-name">Артур</span>
+          <span class="b-elo">1200</span>
+        </button>
+        <button class="bot-card" data-bot="1600">
+          <span class="b-ico">🤖</span>
+          <span class="b-name">Гросс-Бот</span>
+          <span class="b-elo">1600</span>
+        </button>
       </div>
-      <div id="explainText">Выбери дебют и сделай первый ход, чтобы увидеть подробное объяснение.</div>
     </div>
 
     <!-- Study Controls -->
     <div class="controls-bar" id="studyControls">
       <button class="btn" id="btnStart" title="В начало">⏮</button>
-      <button class="btn" id="btnPrev">◀ Назад</button>
+      <button class="btn" id="btnPrev">◀</button>
       <button class="btn primary" id="btnNext">Вперёд ▶</button>
       <button class="btn" id="btnEnd" title="В конец">⏭</button>
       <button class="btn" id="btnAutoplay">▶ Авто</button>
-      <button class="btn" id="btnFlipStudy">⇅ Доска</button>
-      <button class="btn success" id="btnGoPractice">🎯 Практика</button>
+      <button class="btn" id="btnPlanOverlay" title="Показать ключевые поля плана">🗺 План</button>
+      <button class="btn" id="btnFlipStudy">⇅</button>
+      <button class="btn active" id="btnGoPractice">🎯 Практика</button>
     </div>
 
     <!-- Practice Controls -->
@@ -801,16 +972,23 @@
       <button class="btn" id="btnColorB">♚ Чёрные</button>
       <button class="btn" id="btnHint">💡 Подсказка</button>
       <button class="btn" id="btnRetry">↺ Заново</button>
-      <button class="btn primary" id="btnNextVar">След. вариация ➔</button>
+      <button class="btn primary" id="btnNextVar">След. ➔</button>
     </div>
 
-    <!-- Sparring (Continue Playing) Controls -->
+    <!-- Sparring Controls -->
     <div class="controls-bar" id="sparringControls" style="display:none;">
-      <button class="btn" id="btnSparHint">💡 Лучший ход</button>
+      <button class="btn" id="btnSparHint">💡 Совет тренера</button>
       <button class="btn" id="btnSparUndo">↩ Отменить</button>
       <button class="btn" id="btnSparFlip">⇅ Доска</button>
-      <button class="btn" id="btnSparRestart">↺ С конца дебюта</button>
+      <button class="btn" id="btnSparRestart">↺ Заново</button>
       <button class="btn primary" id="btnSparExit">✕ К дебюту</button>
+    </div>
+
+    <!-- Traps Controls -->
+    <div class="controls-bar" id="trapsControls" style="display:none;">
+      <button class="btn" id="btnTrapHint">💡 Подсказка</button>
+      <button class="btn" id="btnTrapRetry">↺ Заново</button>
+      <button class="btn primary" id="btnTrapNext">Следующая ловушка ➔</button>
     </div>
 
     <!-- Quiz Controls -->
@@ -820,17 +998,29 @@
     </div>
   </section>
 
-  <!-- RIGHT / BOTTOM: Tabs (Variations, Essence/Plan, Moves) -->
+  <!-- RIGHT / BOTTOM PANEL -->
   <section class="right-panel" id="rightPanel">
-    <!-- Quiz Box -->
-    <div class="card quiz-panel" id="quizPanel">
-      <div style="font-weight:700; font-size:15px;">Какой это дебют?</div>
+    <!-- Quiz Panel -->
+    <div class="card special-panel" id="quizPanel" style="padding:12px; gap:10px;">
+      <div style="font-weight:800; font-size:15px;">Какой это дебют?</div>
       <div style="font-size:12px; color:var(--muted);" id="quizHintMoves">Смотри на доску...</div>
       <div id="quizOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
-    <!-- Normal Study/Practice Tabs -->
-    <div id="normalRightArea" style="display:flex; flex-direction:column; gap:10px; flex:1; min-height:0;">
+    <!-- Traps Catalog Panel -->
+    <div class="card special-panel" id="trapsPanel">
+      <div class="variations-header">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:800; font-size:14px;">⚡ Дебютные ловушки</span>
+          <span class="badge green" id="trapsSolvedBadge">0 / 14</span>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Соперник ошибся в дебюте — найди решающий удар!</div>
+      </div>
+      <div class="variations-list" id="trapsList"></div>
+    </div>
+
+    <!-- Normal Study / Practice Tabs -->
+    <div id="normalRightArea" style="display:flex; flex-direction:column; gap:9px; flex:1; min-height:0;">
       <div class="sub-tabs">
         <button class="sub-tab active" data-sub="vars">Вариации (<span id="varCountTab">0</span>)</button>
         <button class="sub-tab" data-sub="guide">Суть и план</button>
@@ -841,10 +1031,10 @@
       <div class="card variations-card tab-pane active" id="pane-vars">
         <div class="variations-header">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span id="curOpeningHeader" style="font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</span>
-            <span class="badge blue" id="ecoTag">ECO</span>
+            <span id="curOpeningHeader" style="font-weight:800; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</span>
+            <span class="badge green" id="ecoTag">ECO</span>
           </div>
-          <input type="text" id="varSearchInput" class="search-input" style="padding:7px 10px; font-size:13px;" placeholder="Поиск вариации (например: Найдорф, Закрытый)..." />
+          <input type="text" id="varSearchInput" class="search-input" style="padding:6px 9px; font-size:13px;" placeholder="Поиск вариации (Найдорф, Закрытый...)" />
           <div class="filter-row" id="practiceMixRow" style="display:none;">
             <button class="chip active" id="btnScopeSingle">Эта вариация</button>
             <button class="chip" id="btnScopeMix">Микс всех вариаций</button>
@@ -853,12 +1043,12 @@
         <div class="variations-list" id="variationsList"></div>
       </div>
 
-      <!-- Tab 2: Strategic Guide -->
+      <!-- Tab 2: Guide -->
       <div class="card tab-pane" id="pane-guide">
         <div class="guide-card" id="guideContent"></div>
       </div>
 
-      <!-- Tab 3: Moves Notation -->
+      <!-- Tab 3: Moves -->
       <div class="card tab-pane" id="pane-moves" style="padding:10px;">
         <div style="font-size:13px; font-weight:700; margin-bottom:6px;" id="curVarTitleMoves">—</div>
         <div class="moves-box" id="movesBox"></div>
@@ -869,7 +1059,7 @@
 
 <script>
 (() => {
-  // ===== 1. RUSSIAN TRANSLATION ENGINE (100% RUSSIAN UI) =====
+  // ===== 1. RUSSIAN TRANSLATION ENGINE =====
   const RU_OPENINGS = {
     "Sicilian Defense": "Сицилианская защита",
     "French Defense": "Французская защита",
@@ -947,34 +1137,9 @@
     "East Indian Defense": "Восточно-индийская защита",
     "Neo-Grünfeld Defense": "Новогрюнфельдская защита",
     "Pseudo-Queen's Indian Defense": "Псевдо-новоиндийская защита",
-    "Rapport-Jobava System": "Лондонская система Джобавы",
-    "Barnes Opening": "Дебют Барнса",
-    "Kadas Opening": "Дебют Кадаша",
-    "Ware Opening": "Дебют Уэйра",
-    "Clemenz Opening": "Дебют Клеменца",
-    "Sodium Attack": "Атака Дуркина (1. Кa3)",
-    "Amar Opening": "Дебют Амара (1. Кh3)",
-    "Saragossa Opening": "Сарагосское начало (1. c3)",
-    "Van't Kruijs Opening": "Начало Ван Круйса (1. e3)",
-    "Anderssen's Opening": "Дебют Андерсена (1. a3)",
-    "Global Opening": "Глобальное начало",
-    "Goldsmith Defense": "Защита Голдсмита",
-    "Carr Defense": "Защита Карра",
-    "Borg Defense": "Защита Борга",
-    "Gunderam Defense": "Защита Гундерама",
-    "Damiano Defense": "Защита Дамиано",
-    "Greco Defense": "Защита Греко",
-    "Portuguese Opening": "Португальское начало",
-    "Pterodactyl Defense": "Защита Птеродактиль",
-    "Mexican Defense": "Мексиканская защита",
-    "Kangaroo Defense": "Защита Кенгуру",
-    "Franco-Benoni Defense": "Франко-бенонийская защита",
-    "Rat Defense": "Защита Крысы",
-    "Lion Defense": "Защита Льва",
-    "Hippopotamus Defense": "Защита Бегемота"
+    "Rapport-Jobava System": "Лондонская система Джобавы"
   };
 
-  // Ordered phrase & word dictionary for translating variation names cleanly to Russian
   const RU_TERMS = [
     ["Poisoned Pawn Variation", "Вариант отравленной пешки"],
     ["Fried Liver Attack", "Атака «Жареная печень»"],
@@ -1037,93 +1202,50 @@
     ["Breyer Defense", "Защита Брейера"],
     ["Zaitsev System", "Система Зайцева"],
     ["Arkhangelsk Variation", "Архангельский вариант"],
-    ["Schliemann Defense", "Гамбит Яниша (Шлимана)"],
-    ["Cozio Defense", "Защита Коцио"],
-    ["Bird Variation", "Вариант Берда"],
+    ["Schliemann Defense", "Гамбит Яниша"],
     ["Evans Gambit", "Гамбит Эванса"],
     ["Giuoco Piano", "Тишайшая игра"],
     ["Giuoco Pianissimo", "Сверхтихая игра"],
     ["Traxler Counterattack", "Контратака Тракслера"],
-    ["Lolli Attack", "Атака Лолли"],
     ["Scotch Gambit", "Шотландский гамбит"],
     ["Orthodox Defense", "Ортодоксальная защита"],
     ["Ragozin Defense", "Защита Рагозина"],
     ["Vienna Variation", "Венский вариант"],
     ["Lasker Defense", "Защита Ласкера"],
-    ["Semi-Tarrasch Defense", "Защита Полутарраш"],
-    ["Queen's Gambit", "Ферзевый гамбит"],
-    ["King's Gambit", "Королевский гамбит"],
-    ["King's Knight", "Королевский конь"],
-    ["King's Bishop", "Королевский слон"],
     ["Sämisch Variation", "Вариант Земиша"],
     ["Averbakh System", "Система Авербаха"],
     ["Fianchetto Variation", "Вариант с фианкетто"],
     ["Petrosian System", "Система Петросяна"],
     ["Symmetrical Variation", "Симметричный вариант"],
     ["Reversed Sicilian", "Сицилианская в первой руке"],
-    ["Reversed Dragon", "Дракон в первой руке"],
     ["Hedgehog System", "Система «Ёж»"],
-    ["Stonewall Attack", "Каменная стена"],
-    ["Stonewall Variation", "Каменная стена"],
+    ["Stonewall", "Каменная стена"],
     ["Leningrad Variation", "Ленинградский вариант"],
     ["Meran Variation", "Меранский вариант"],
     ["Botvinnik System", "Система Ботвинника"],
-    ["Moscow Gambit", "Московский гамбит"],
-    ["Anti-Moscow Gambit", "Антимосковский гамбит"],
     ["Falkbeer Countergambit", "Контргамбит Фалькбеера"],
-    ["Kieseritzky Gambit", "Гамбит Кизерицкого"],
-    ["Muzio Gambit", "Гамбит Муцио"],
-    ["Allgaier Gambit", "Гамбит Альгайера"],
     ["London System", "Лондонская система"],
-    ["Jobava London", "Лондон Джобавы"],
-    ["Accepted", "Принятый"],
-    ["Declined", "Отказанный"],
-    ["Deferred", "Отложенный"],
-    ["Delayed", "Отложенный"],
-    ["Closed", "Закрытый"],
-    ["Open", "Открытый"],
-    ["Variation", "Вариант"],
-    ["Defense", "Защита"],
-    ["Attack", "Атака"],
-    ["Gambit", "Гамбит"],
-    ["Countergambit", "Контргамбит"],
-    ["Counterattack", "Контратака"],
-    ["System", "Система"],
-    ["Opening", "Дебют"],
-    ["Game", "Партия"],
-    ["Line", "Линия"],
-    ["Normal", "Обычный"],
-    ["Quiet", "Тихий"],
-    ["Sharp", "Острый"],
-    ["Modern", "Современный"],
-    ["Classical", "Классический"],
-    ["Exchange", "Разменный"],
-    ["Advance", "Закрытый"],
-    ["Fianchetto", "Фианкетто"],
-    ["Symmetrical", "Симметричный"],
-    ["Anti-", "Анти-"],
-    ["Neo-", "Нео-"],
-    ["Semi-", "Полу-"],
-    ["Pseudo-", "Псевдо-"],
-    ["Reversed", "В первой руке"],
-    ["Accelerated", "Ускоренный"],
-    ["Queen's", "Ферзевый"],
-    ["King's", "Королевский"],
-    ["Knight", "Конь"],
-    ["Bishop", "Слон"],
-    ["Queen", "Ферзь"],
-    ["King", "Король"],
-    ["Rook", "Ладья"],
-    ["Pawn", "Пешка"],
-    ["Center", "Центральный"],
-    ["Central", "Центральный"],
-    ["Flank", "Фланговый"],
-    ["Wing", "Фланговый"],
-    ["Check", "Шах"],
-    ["Pin", "Связка"],
-    ["Trap", "Ловушка"],
-    ["with", "с"],
-    ["and", "и"]
+    ["Accepted", "Принятый"], ["Declined", "Отказанный"],
+    ["Deferred", "Отложенный"], ["Delayed", "Отложенный"],
+    ["Closed", "Закрытый"], ["Open", "Открытый"],
+    ["Variation", "Вариант"], ["Defense", "Защита"],
+    ["Attack", "Атака"], ["Gambit", "Гамбит"],
+    ["Countergambit", "Контргамбит"], ["Counterattack", "Контратака"],
+    ["System", "Система"], ["Opening", "Дебют"],
+    ["Game", "Партия"], ["Line", "Линия"],
+    ["Normal", "Обычный"], ["Quiet", "Тихий"],
+    ["Modern", "Современный"], ["Classical", "Классический"],
+    ["Exchange", "Разменный"], ["Advance", "Закрытый"],
+    ["Fianchetto", "Фианкетто"], ["Symmetrical", "Симметричный"],
+    ["Anti-", "Анти-"], ["Neo-", "Нео-"], ["Semi-", "Полу-"],
+    ["Reversed", "В первой руке"], ["Accelerated", "Ускоренный"],
+    ["Queen's", "Ферзевый"], ["King's", "Королевский"],
+    ["Knight", "Конь"], ["Bishop", "Слон"], ["Queen", "Ферзь"],
+    ["King", "Король"], ["Rook", "Ладья"], ["Pawn", "Пешка"],
+    ["Center", "Центральный"], ["Central", "Центральный"],
+    ["Flank", "Фланговый"], ["Wing", "Фланговый"],
+    ["Check", "Шах"], ["Pin", "Связка"], ["Trap", "Ловушка"],
+    ["with", "с"], ["and", "и"]
   ];
 
   function translitLatinToRu(str) {
@@ -1153,522 +1275,452 @@
     return s.replace(/[A-Za-z]/g, ch => map[ch] || ch);
   }
 
+  function toRuSan(san) {
+    return san.replace(/K/g, 'Кр').replace(/Q/g, 'Ф').replace(/R/g, 'Л').replace(/B/g, 'С').replace(/N/g, 'К');
+  }
+
   function translateTextToRu(text) {
     if (!text) return 'Основная линия';
     if (RU_OPENINGS[text]) return RU_OPENINGS[text];
     let res = text;
-    // Preserve chess move notation inside variation names like "4. h4" or "3...Bf5"
-    const movePlaceholders = [];
+    const placeholders = [];
     res = res.replace(/\b\d+\.+\s*[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8][+#]?|\bO-O(?:-O)?\b/g, m => {
-      const idx = movePlaceholders.push(toRuSan(m)) - 1;
-      return `@@M${idx}@@`;
+      return `@@M${placeholders.push(toRuSan(m)) - 1}@@`;
     });
-
     for (const [en, ru] of RU_TERMS) {
-      const escaped = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`(?<![A-Za-zÀ-ÿ])${escaped}(?![A-Za-zÀ-ÿ])`, 'gi');
-      res = res.replace(re, ru);
+      const esc = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      res = res.replace(new RegExp(`(?<![A-Za-zÀ-ÿ])${esc}(?![A-Za-zÀ-ÿ])`, 'gi'), ru);
     }
-
     res = translitLatinToRu(res);
-    res = res.replace(/@@M(\d+)@@/g, (_, idx) => movePlaceholders[Number(idx)]);
-    return res.replace(/\s+/g, ' ').trim();
+    return res.replace(/@@M(\d+)@@/g, (_, i) => placeholders[Number(i)]).replace(/\s+/g, ' ').trim();
   }
 
-  function toRuSan(san) {
-    return san
-      .replace(/K/g, 'Кр')
-      .replace(/Q/g, 'Ф')
-      .replace(/R/g, 'Л')
-      .replace(/B/g, 'С')
-      .replace(/N/g, 'К');
-  }
-
-  // ===== 2. STRATEGIC GUIDES ("СУТЬ ДЕБЮТА") =====
+  // ===== 2. STRATEGIC GUIDES & VISUAL PLAN OVERLAYS =====
   const OPENING_GUIDES = {
     "Sicilian Defense": {
-      essence: "Самый острый и боевой ответ на 1. e4. Чёрные сразу нарушают симметрию, борются за поле d4 фланговой пешкой и получают перевес в центре после размена c5xd4.",
-      whitePlan: "Быстрое развитие, часто длинная рокировка и прямая пешечная атака на королевском фланге (f3, g4, h4) или давление на ослабленное поле d5.",
-      blackPlan: "Контригра на ферзевом фланге по полуоткрытой линии «c» (Лc8, Фc7, b5), давление на пешку e4 и освобождающий прорыв d6–d5.",
-      keyIdea: "В сицилианке выигрывает тот, кто быстрее проводит свою атаку. Чёрным важно не забывать о развитии короля, а белым — о контригре соперника по линии «c»."
+      essence: "Самый боевой ответ на 1. e4. Чёрные сразу нарушают симметрию и борются за центр фланговой пешкой c5.",
+      whitePlan: "Быстрое развитие, атака на королевском фланге (f3, g4, h4) и контроль ослабленного поля d5.",
+      blackPlan: "Контригра по полуоткрытой линии «c» (Лc8, Фc7, b5) и освобождающий прорыв d6–d5.",
+      keyIdea: "Гонка атак: белые штурмуют короля, чёрные взрывают ферзевый фланг.",
+      planSquares: { d4: 'amber', c5: 'green', d5: 'blue' },
+      planArrows: [{ from: 'c5', to: 'd4', color: 'amber' }]
     },
     "Caro-Kann Defense": {
-      essence: "Надёжная и прочная защита против 1. e4. В отличие от Французской защиты, чёрные готовят подрыв d7–d5 ходом c7–c6, оставляя свободным своего белопольного слона c8.",
-      whitePlan: "Захват пространства (3. e5 в закрытом варианте), атака на королевском фланге (h4–h5) или давление по центру в разменном и классическом вариантах.",
-      blackPlan: "Вывести слона на f5 (до хода e6!), затем подорвать центр белых ходом c6–c5 и перевести коня g8 через e7 на f5 или c6.",
-      keyIdea: "Главное правило Каро-Канна за чёрных: не запирайте слона c8 ходом e6 раньше времени и не забывайте про подрыв c5."
+      essence: "Прочная защита против 1. e4. Чёрные готовят d7–d5 ходом c6, оставляя свободным слона c8.",
+      whitePlan: "Захват пространства (3. e5), накат h4–h5 на королевском фланге или давление на центр.",
+      blackPlan: "Вывести слона на f5 (до хода e6!), подорвать центр ходом c6–c5 и перевести коня g8 через e7.",
+      keyIdea: "Главное правило за чёрных: выводи слона c8 до e6 и всегда помни про подрыв c5.",
+      planSquares: { f5: 'green', c5: 'amber', d4: 'red' },
+      planArrows: [{ from: 'c8', to: 'f5', color: 'green' }, { from: 'c6', to: 'c5', color: 'amber' }]
     },
     "Italian Game": {
-      essence: "Классический открытый дебют. Белые быстро выводят фигуры и сразу нацеливаются слоном c4 на самое уязвимое поле чёрных — f7.",
-      whitePlan: "Подготовить прорыв d2–d4 ходом c2–c3 (Тишайшая игра), захватить центр, рокироваться и перевести коня b1–d2–f1–g3 для атаки на короля.",
-      blackPlan: "Быстро закончить развитие, спрятать короля в рокировку и вовремя провести ответный контрудар d7–d5 в центре.",
-      keyIdea: "Внимательно следите за полем f7 (у чёрных) и не тратьте лишних темпов на бесполезные ходы крайними пешками."
+      essence: "Классический открытый дебют. Белые быстро выводят фигуры и сразу целятся слоном c4 в слабое поле f7.",
+      whitePlan: "Подготовить прорыв d2–d4 ходом c3, рокироваться и перевести коня b1–d2–f1–g3 в атаку.",
+      blackPlan: "Закончить развитие, сделать рокировку и провести контрудар d7–d5 в центре.",
+      keyIdea: "Поле f7 у чёрных защищено только королём — вокруг него крутятся главные тактические удары.",
+      planSquares: { f7: 'red', d4: 'green', c4: 'blue' },
+      planArrows: [{ from: 'c4', to: 'f7', color: 'red' }, { from: 'd2', to: 'd4', color: 'green' }]
     },
     "Ruy Lopez": {
-      essence: "Испанская партия — один из самых глубоких и стратегических дебютов. Белые ходом Сb5 давят на коня c6, который защищает центральную пешку e5.",
-      whitePlan: "Построить мощный пешечный центр (c3 и d4), спрятать слона на c2, сделать рокировку и медленно сжимать позицию чёрных манёвром Кb1–d2–f1–g3.",
-      blackPlan: "Оттеснить слона (a6, b5), крепко держать пункт e5, а затем искать контригру на ферзевом фланге или подрывать центр ходом d5 / f5.",
-      keyIdea: "Испанка — это борьба за долгосрочное преимущество в пространстве и контроль центра, а не попытка выиграть пешку e5 на 4-м ходу."
+      essence: "Глубокий стратегический дебют. Белые давят слоном b5 на коня c6 — защитника пешки e5.",
+      whitePlan: "Построить центр c3+d4, спрятать слона на c2 и сжимать позицию манёвром Кb1–d2–f1–g3.",
+      blackPlan: "Оттеснить слона (a6, b5), крепко держать пункт e5 и готовить контригру d5 или f5.",
+      keyIdea: "Долгосрочная борьба за пространство и центр.",
+      planSquares: { e5: 'amber', d4: 'green', c6: 'red' },
+      planArrows: [{ from: 'b5', to: 'c6', color: 'red' }, { from: 'd2', to: 'd4', color: 'green' }]
     },
     "French Defense": {
-      essence: "Боевая контратакующая защита. Чёрные строят крепкую пешечную цепь e6–d5 и готовы терпеть стеснённое положение ради мощного удара по центру белых.",
-      whitePlan: "Зафиксировать преимущество в пространстве (e5), защитить базу цепи d4 и развить атаку на королевском фланге, пользуясь тем, что слон c8 заперт.",
-      blackPlan: "Немедленно атаковать базу белой цепи ходами c7–c5, Кc6, Фb6, а также подрывать вершину цепи ходом f7–f6.",
-      keyIdea: "Судьба партии решается вокруг поля d4 и «плохого» французского слона c8 — чёрные всегда стремятся его разменять или активизировать."
-    },
-    "Queen's Gambit Declined": {
-      essence: "Фундаментальный закрытый дебют. Белые предлагают фланговую пешку c4, чтобы отвлечь чёрную пешку d5 от центра, а чёрные крепко защищают центр ходом e6.",
-      whitePlan: "Удерживать напряжение в центре, развиваться на ферзевом фланге (атака пешечного меньшинства b4–b5) или готовить прорыв e3–e4.",
-      blackPlan: "Решить проблему белопольного слона c8, закончить развитие и освободиться прорывом c7–c5 или e6–e5.",
-      keyIdea: "Классическая школа позиционной игры: здесь ценятся гармония фигур, открытые линии и правильные размены."
-    },
-    "Queen's Gambit Accepted": {
-      essence: "Чёрные забирают пешку c4, не пытаясь её удержать любой ценой — их цель получить активную, свободную игру для фигур.",
-      whitePlan: "Отвоевать пешку c4 слоном, захватить мощный центр (e4) и использовать перевес в пространстве.",
-      blackPlan: "Быстро провести контрудар c7–c5 (или e7–e5), чтобы разрушить центр белых и оставить им изолированную пешку d4.",
-      keyIdea: "Чёрным нельзя жадничать и пытаться защищать пешку c4 ходом b5 — это часто ведёт к быстрой катастрофе."
-    },
-    "Slav Defense": {
-      essence: "Очень прочный ответ на ферзевый гамбит. Как и в Каро-Канне, чёрные укрепляют пешку d5 ходом c6, чтобы не запирать слона c8.",
-      whitePlan: "Получить перевес в центре (e4) или давление на ферзевом фланге против ослабленных полей.",
-      blackPlan: "Вывести слона на f5 или g4, надёжно защитить короля и провести освобождающий ход c6–c5 или e6–e5.",
-      keyIdea: "Идеальный выбор для тех, кто любит крепкую структуру без «плохого» белопольного слона."
-    },
-    "Semi-Slav Defense": {
-      essence: "Динамичный гибрид Славянской защиты и Отказанного ферзевого гамбита (треугольник пешек c6–d5–e6). Один из самых острых закрытых дебютов.",
-      whitePlan: "Бороться за захват центра (e4) или вступить в острую тактику (система Ботвинника, антимосковский гамбит).",
-      blackPlan: "В нужный момент взять на c4, захватить пространство на ферзевом фланге ходами b5–b4 и активизировать слона через b7.",
-      keyIdea: "Позиция выглядит закрытой, но взрывается в один ход после dxc4 и c5."
-    },
-    "King's Indian Defense": {
-      essence: "Агрессивная контратакующая защита. Чёрные добровольно отдают белым пешечный центр, чтобы затем взорвать его и начать сокрушительную атаку на белого короля.",
-      whitePlan: "Захватить максимум пространства в центре (e4, d4, c4) и прорваться на ферзевом фланге ходом c4–c5.",
-      blackPlan: "Фианкеттировать слона на g7, сделать рокировку, провести прорыв e7–e5 (или c7–c5), а при закрытом центре — накатить f7–f5–f4 и атаковать короля.",
-      keyIdea: "Гонка на встречных курсах: белые атакуют на ферзевом фланге, чёрные ставят мат на королевском."
+      essence: "Контратакующая защита с крепкой пешечной цепью e6–d5 против центра белых.",
+      whitePlan: "Захватить пространство (e5), удержать базу d4 и атаковать на королевском фланге.",
+      blackPlan: "Атаковать базу белой цепи ходами c7–c5, Кc6, Фb6 и подрывать вершину ходом f7–f6.",
+      keyIdea: "Главная мишень чёрных — пешка d4; главная забота — активизировать «французского» слона c8.",
+      planSquares: { d4: 'red', c5: 'green', f6: 'amber' },
+      planArrows: [{ from: 'c7', to: 'c5', color: 'green' }, { from: 'c5', to: 'd4', color: 'red' }]
     },
     "London System": {
-      essence: "Универсальная, надёжная система за белых (d4, Сf4, e3, Кf3, c3). Работает почти против любого ответа чёрных и не требует зубрить сотни форсированных вариантов.",
-      whitePlan: "Построить непробиваемую пирамиду пешек (c3–d4–e3), занять конём ключевой форпост e5, вывести слона на d3 и начать атаку на королевском фланге.",
-      blackPlan: "Сразу подрывать центр ходом c7–c5, выводить ферзя на b6 (давя на незащищённую пешку b2) и разменивать сильного слона f4 (Сd6).",
-      keyIdea: "Лондонская система учит играть по плану, но белым нельзя играть «на автомате» — против c5 и Фb6 нужна точность."
+      essence: "Надёжная универсальная схема за белых (d4, Сf4, e3, Кf3, c3), работающая против почти любого ответа.",
+      whitePlan: "Пирамида пешек c3–d4–e3, форпост коня на e5, слон на d3 и атака на королевском фланге.",
+      blackPlan: "Подрыв c7–c5, выпад ферзём Фb6 на слабую пешку b2 и размен сильного слона f4.",
+      keyIdea: "Ключевое поле Лондона — e5. Если белый конь закрепился на e5, атака идёт сама собой.",
+      planSquares: { e5: 'green', f4: 'blue', b2: 'red' },
+      planArrows: [{ from: 'f3', to: 'e5', color: 'green' }, { from: 'c7', to: 'c5', color: 'amber' }]
+    },
+    "Queen's Gambit Declined": {
+      essence: "Фундаментальная классика: белые атакуют центр пешкой c4, а чёрные крепко держат d5 ходом e6.",
+      whitePlan: "Атака пешечного меньшинства на ферзевом фланге (b4–b5) или прорыв e3–e4.",
+      blackPlan: "Освободить слона c8 и провести уравнивающий прорыв c7–c5 или e6–e5.",
+      keyIdea: "Позиционная игра на структуру, открытые линии и гармонию фигур.",
+      planSquares: { d5: 'amber', c5: 'green', e4: 'blue' },
+      planArrows: [{ from: 'c4', to: 'd5', color: 'amber' }]
+    },
+    "King's Indian Defense": {
+      essence: "Острая контратакующая защита: чёрные отдают центр белым, чтобы взорвать его и поставить мат королю.",
+      whitePlan: "Захватить центр (e4, d4, c4) и прорваться на ферзевом фланге ходом c4–c5.",
+      blackPlan: "Слон на g7, рокировка, прорыв e7–e5, затем штурм короля ходами f7–f5–f4.",
+      keyIdea: "Встречные атаки на противоположных флангах.",
+      planSquares: { g7: 'blue', e5: 'green', f5: 'red' },
+      planArrows: [{ from: 'e7', to: 'e5', color: 'green' }, { from: 'f7', to: 'f5', color: 'red' }]
     },
     "English Opening": {
-      essence: "Гибкое фланговое начало 1. c4. Белые контролируют центральное поле d5 с фланга и часто переводят игру в «Сицилианскую в первой руке» с лишним темпом.",
-      whitePlan: "Фианкетто слона на g2 (огромное давление на большую диагональ), контроль поля d5 и игра на ферзевом фланге (b4, Лb1).",
-      blackPlan: "Захватить центр ходом e5 (получая острую борьбу) или симметрично ответить c5, борясь за поле d4.",
-      keyIdea: "Огромная гибкость: партия легко переходит в ферзевый гамбит, каталонское начало или структуру Рети."
-    },
-    "Scotch Game": {
-      essence: "Прямолинейный открытый дебют. Белые уже на 3-м ходу вскрывают центр ходом d2–d4, не давая чёрным спокойно развиваться.",
-      whitePlan: "Захватить пространство и открытые линии, используя преимущество в центре и активные фигуры (часто с длинной рокировкой).",
-      blackPlan: "Активно контратаковать центр белых (Сc5, Кf6, Фh4 или быстрое d5), не позволяя белым закрепиться на e4 и d4.",
-      keyIdea: "Чёткий, открытый бой без медленных манёвров — отлично подходит для любителей тактики."
-    },
-    "King's Gambit": {
-      essence: "Романтический, сверхострый дебют. Белые на 2-м ходу жертвуют пешку f4, чтобы отвлечь чёрную пешку e5, быстро построить центр и вскрыть линию «f» для атаки на пункт f7.",
-      whitePlan: "Стремительное развитие (Кf3, Сc4, d4, O-O) и ураганная атака на чёрного короля, пока он не успел рокироваться.",
-      blackPlan: "Либо принять пешку и контратаковать по диагонали h4–e1 (g5, d5), либо отклонить гамбит (Сc5 или d5), делая ставку на ослабленный королевский фланг белых.",
-      keyIdea: "Каждая ошибка здесь стоит партии: темп и инициатива важнее одной-двух пешек."
-    },
-    "Scandinavian Defense": {
-      essence: "Прямой удар по центру с первого хода (1...d5). Чёрные сразу определяют пешечную структуру и избегают сложной теории испанской и сицилианской.",
-      whitePlan: "Выиграть время, нападая на рано вышедшего чёрного ферзя (Кc3), быстро развить все фигуры и захватить инициативу.",
-      blackPlan: "Надёжно спрятать ферзя (Фa5, Фd6 или Фd8), построить прочную структуру (c6, e6, Сf5/g4) без слабостей и спокойно дожить до миттельшпиля.",
-      keyIdea: "Отличный практичный дебют для чёрных, если знать, куда безопасно уводить ферзя."
-    },
-    "Russian Game": {
-      essence: "Защита Петрова (1. e4 e5 2. Кf3 Кf6) — симметричный и сверхнадёжный дебют, в котором чёрные сразу контратакуют пешку e4 вместо пассивной защиты e5.",
-      whitePlan: "Навязать асимметрию (например, с длинной рокировкой в атаке Нимцовича) или давить за счёт небольшого перевеса в развитии.",
-      blackPlan: "Своевременные размены, крепкий центр и спокойное уравнение — чёрным важно не копировать ходы белых бездумно (после 3. Кxe5 нельзя 3...Кxe4!).",
-      keyIdea: "Запомните главную ловушку: на 3. Кxe5 сначала нужно прогнать коня ходом 3...d6, и только потом забирать на e4."
-    },
-    "Nimzo-Indian Defense": {
-      essence: "Один из лучших стратегических дебютов всех времён. Чёрные связывают коня c3 слоном b4, борясь за ключевое центральное поле e4 фигурами, а не пешками.",
-      whitePlan: "Сохранить пару слонов и построить мощный пешечный центр (e4, f3), несмотря на возможные сдвоенные пешки на линии «c».",
-      blackPlan: "Заблокировать сдвоенные пешки белых (c5, Кc6, Сa6) и атаковать слабую пешку c4, либо быстро подорвать центр ходом d5.",
-      keyIdea: "Классическая борьба: преимущество двух слонов и центра у белых против лучшей пешечной структуры и быстрого развития у чёрных."
-    },
-    "Grünfeld Defense": {
-      essence: "Гипермодернистский дебют. Чёрные дают белым построить идеальный пешечный центр (c4, d4, e4), а затем расстреливают его дальнобойными фигурами (Сg7, c5, Кc6).",
-      whitePlan: "Укрепить свой гигантский центр и задавить чёрных проходной пешкой «d».",
-      blackPlan: "Давить на пункт d4 всеми фигурами (Сg7, c5, Кc6, Сg4) и создать опасную проходную пешку на ферзевом фланге.",
-      keyIdea: "Если центр белых устоит — они выиграют; если он рухнет — слон на g7 сметёт всё на своём пути."
-    },
-    "Catalan Opening": {
-      essence: "Грозный позиционный дебют (d4, c4, g3, Сg2). Белые объединяют Ферзевый гамбит с фианкетто, превращая слона g2 в настоящего «монстра» на большой диагонали.",
-      whitePlan: "Долгосрочное давление на ферзевый фланг чёрных по диагонали h1–a8, контроль центра и комфортный, почти безрисковый перевес.",
-      blackPlan: "Забрать на c4 и грамотно вернуть пешку ради размена фигур, либо перекрыть диагональ прочной цепью c6–d5.",
-      keyIdea: "Слон на g2 часто выигрывает партию сам — чёрным жизненно важно активизировать своего слона c8."
-    },
-    "Dutch Defense": {
-      essence: "Боевой, асимметричный ответ на 1. d4 (1...f5). Чёрные сразу берут под контроль поле e4 и нацеливаются на атаку на королевском фланге.",
-      whitePlan: "Использовать ослабление диагонали e8–h5 и поля e5, развивая фигуры (g3, Сg2, Кf3) и готовя прорыв в центре e2–e4.",
-      blackPlan: "Либо построить «Каменную стену» (d5, e6, c6) с атакой на короля, либо сыграть Ленинградский вариант (g6, Сg7) с подрывом e7–e5.",
-      keyIdea: "Дебют для тех, кто играет на победу чёрными и не боится острых позиций."
-    },
-    "Benoni Defense": {
-      essence: "Острая асимметричная борьба после 1. d4 Кf6 2. c4 c5 3. d5. Чёрные получают пешечное большинство 3 на 2 на ферзевом фланге и активного слона на g7.",
-      whitePlan: "Захватить центр (e4) и подготовить разрушительный прорыв e4–e5 против отсталой пешки d6.",
-      blackPlan: "Затормозить прорыв белых (Кbd7, Лe8) и провести собственную контригру b7–b5 на ферзевом фланге.",
-      keyIdea: "Динамика против пространства: промедлишь на один ход — и центр белых раздавит позицию."
-    },
-    "Vienna Game": {
-      essence: "Коварный и гибкий дебют (1. e4 e5 2. Кc3). Белые сначала развивают ферзевого коня, оставляя открытой дорогу пешке «f» для опасного Венского гамбита (f2–f4).",
-      whitePlan: "Либо провести f2–f4 с мощной атакой на королевском фланге, либо спокойно фианкеттировать слона (g3, Сg2) и давить на центр.",
-      blackPlan: "Не поддаваться на ловушки и вовремя нанести контрудар d7–d5 по центру белых.",
-      keyIdea: "Отличное оружие на клубном уровне: множество ловушек, в которые легко попадаются неподготовленные соперники."
-    },
-    "Réti Opening": {
-      essence: "Гибкий гипермодернистский дебют (1. Кf3 d5 2. c4). Белые не ставят пешки в центр сразу, а атакуют центр соперника с флангов.",
-      whitePlan: "Двойное фианкетто (Сg2, Сb2), подрыв центра чёрных ходами c4 и b3/e4 и борьба за контроль центральных полей.",
-      blackPlan: "Захватить центр пешками (d5, c6 или d4), сохраняя прочность и не давая фигурам белых вскрыть линии.",
-      keyIdea: "Дебют-хамелеон: белые сами выбирают, в какую структуру перевести игру."
-    },
-    "Alekhine Defense": {
-      essence: "Провокационная защита (1. e4 Кf6). Чёрные специально вызывают пешки белых вперёд (e5, c4, d4), чтобы потом окружить и разрушить их растянутый центр.",
-      whitePlan: "Надёжно укрепить захваченное пространство, не перегибая с атакой, и задушить фигуры чёрных.",
-      blackPlan: "Подорвать центр белых ходами d7–d6 и c7–c5 (или f7–f6) и использовать перерастянутость белых пешек.",
-      keyIdea: "Опасна для обеих сторон: если белые забудут укрепить центр, он развалится за 3 хода."
-    },
-    "Pirc Defense": {
-      essence: "Гибкая контратакующая защита (1. e4 d6 2. d4 Кf6 3. Кc3 g6). По духу похожа на Староиндийскую защиту, но против 1. e4.",
-      whitePlan: "Агрессивно захватить центр (f4 или Сe3, Фd2, O-O-O) и штурмовать королевский фланг чёрных.",
-      blackPlan: "Быстро рокироваться и подорвать центр белых ходами c7–c5 или e7–e5.",
-      keyIdea: "Чёрные отдают центр ради контратаки — важно не играть слишком пассивно."
-    },
-    "Philidor Defense": {
-      essence: "Крепкая, слегка стеснённая защита (1. e4 e5 2. Кf3 d6). Чёрные надёжно защищают пешку e5 и готовят контригру.",
-      whitePlan: "Сразу вскрыть центр ходом 3. d4, захватить пространство и быстро вывести фигуры.",
-      blackPlan: "Удержать пункт e5 (Кf6, Кbd7, Сe7, O-O) и при удобном случае провести f5 или d5.",
-      keyIdea: "Главное для чёрных — не попасть в пассивную позицию под связками и вовремя разменять лишние фигуры."
-    },
-    "Queen's Indian Defense": {
-      essence: "Позиционная сестра Защиты Нимцовича (1. d4 Кf6 2. c4 e6 3. Кf3 b6). Чёрные фианкеттируют слона на b7, беря под контроль поле e4.",
-      whitePlan: "Построить центр (e4) или нейтрализовать слона b7 ходами g3, Сg2 и d4–d5.",
-      blackPlan: "Контролировать ключевые центральные поля e4 и d5, затем подорвать центр ходом c7–c5 или d7–d5.",
-      keyIdea: "Спокойная, глубокая стратегическая борьба за контроль над центром."
-    },
-    "Four Knights Game": {
-      essence: "Классическое гармоничное развитие всех четырёх коней (1. e4 e5 2. Кf3 Кc6 3. Кc3 Кf6). Идеальный дебют для отработки базовых принципов.",
-      whitePlan: "Вывести слона на b5 (Испанский вариант) или провести прорыв d2–d4 (Шотландский вариант) для борьбы за инициативу.",
-      blackPlan: "Ответить активно (Сb4 или Кd4 — контргамбит Рубинштейна), чтобы не остаться в скучной симметрии.",
-      keyIdea: "Простое развитие без ранних провалов, где решают точные тактические детали."
-    },
-    "Bishop's Opening": {
-      essence: "Гибкий дебют 1. e4 e5 2. Сc4. Белые развивают слона раньше коня f3, сохраняя возможность провести f2–f4 и избегая Защиты Петрова.",
-      whitePlan: "Перевести игру в Итальянскую партию, Венский гамбит или острую атаку на пункт f7.",
-      blackPlan: "Активно развить коня (2...Кf6) с нападением на пешку e4 и готовить освобождающий ход d7–d5.",
-      keyIdea: "Простой и коварный способ выбить соперника из привычной теории уже на 2-м ходу."
+      essence: "Гибкое фланговое начало 1. c4: контроль поля d5 с фланга и частый переход в Сицилианскую с лишним темпом.",
+      whitePlan: "Слон на g2, доминирование по большой диагонали и наступление на ферзевом фланге (b4).",
+      blackPlan: "Занять центр ходом e5 или ответить симметрично c5.",
+      keyIdea: "Контроль центрального поля d5.",
+      planSquares: { d5: 'green', g2: 'blue' },
+      planArrows: [{ from: 'g2', to: 'd5', color: 'green' }]
     }
   };
 
   function getOpeningGuide(fam) {
     if (OPENING_GUIDES[fam.name]) return OPENING_GUIDES[fam.name];
-    // Dynamic Russian guide fallback based on first move
-    const m = fam.firstMove;
-    if (m === 'e4') {
+    if (fam.firstMove === 'e4') {
       return {
-        essence: `${fam.ruName} — открытый или полуоткрытый дебют после 1. e4. Борьба с первых ходов идёт за центр, быстрое развитие фигур и открытые линии.`,
-        whitePlan: "Быстро вывести лёгкие фигуры (коней и слонов), спрятать короля в рокировку и создать давление по центру или на пункт f7.",
-        blackPlan: "Закончить развитие без потери темпов, укрепить центр и своевременно провести контрудар (d5, c5 или f5).",
-        keyIdea: "В дебютах после 1. e4 критически важна скорость развития и безопасность короля — не увлекайтесь охотой за крайними пешками."
-      };
-    }
-    if (m === 'd4') {
-      return {
-        essence: `${fam.ruName} — закрытый или полузакрытый дебют после 1. d4. Здесь меньше мгновенных матовых атак, но больше глубокой борьбы за структуру и центр.`,
-        whitePlan: "Захватить пространство в центре (d4, c4/e4), гармонично расставить фигуры и постепенно переиграть соперника позиционно.",
-        blackPlan: "Бороться за ключевые центральные поля (e4, d5), освободить своих слонов и вовремя нанести фланговый подрыв (c5 или e5).",
-        keyIdea: "Обращайте внимание на пешечную цепь и на то, чтобы ваши слоны не оказались заперты собственными пешками."
+        essence: `${fam.ruName} — открытый или полуоткрытый дебют после 1. e4 с быстрой борьбой за центр.`,
+        whitePlan: "Быстро развить фигуры, рокироваться и создать давление по центру или на пункт f7.",
+        blackPlan: "Закончить развитие без потери темпов и провести ответный подрыв d5 или c5.",
+        keyIdea: "Скорость развития и безопасность короля здесь важнее лишней крайней пешки.",
+        planSquares: { e4: 'green', d5: 'amber', f7: 'red' },
+        planArrows: []
       };
     }
     return {
-      essence: `${fam.ruName} — гибкое фланговое начало. Белые не сразу ставят пешки в центр, а сначала контролируют его с флангов и готовят перестановки ходов.`,
-      whitePlan: "Фианкеттировать слонов на большие диагонали, прочно укрепить короля и атаковать пешечный центр соперника со стороны.",
-      blackPlan: "Смело занять центр пешками (e5, d5), быстро развить фигуры и не дать белым безнаказанно перехватить инициативу.",
-      keyIdea: "Главный плюс фланговых дебютов — гибкость и богатые стратегические планы без зубрежки форсированных ловушек."
+      essence: `${fam.ruName} — позиционный дебют с акцентом на пешечную структуру и контроль центральных полей.`,
+      whitePlan: "Захватить пространство, гармонично расставить фигуры и подготовить центральный прорыв.",
+      blackPlan: "Бороться за центр фигурами, не запирать слонов и вовремя нанести контрудар c5 или e5.",
+      keyIdea: "Следите за активностью слонов и ослабленными полями вокруг центра.",
+      planSquares: { d4: 'green', e5: 'amber', c5: 'blue' },
+      planArrows: []
     };
   }
 
-  // ===== 3. INTELLIGENT MOVE-BY-MOVE RUSSIAN COMMENTATOR =====
-  const PIECE_GEN = { p: 'пешку', n: 'коня', b: 'слона', r: 'ладью', q: 'ферзя', k: 'короля' };
-  const PIECE_NOM = { p: 'Пешка', n: 'Конь', b: 'Слон', r: 'Ладья', q: 'Ферзь', k: 'Король' };
-  const CENTER_SQ = new Set(['d4', 'e4', 'd5', 'e5']);
-  const EXT_CENTER = new Set(['c4', 'f4', 'c5', 'f5', 'c3', 'd3', 'e3', 'f3', 'c6', 'd6', 'e6', 'f6']);
+  // ===== 3. 14 VERIFIED DEBUT TRAPS ("НАКАЖИ ЗА ОШИБКУ") =====
+  const TRAPS_DATA = [
+    {
+      id: 'trap_caro_smother',
+      title: 'Спёртый мат на d6',
+      opening: 'Защита Каро-Канн',
+      color: 'w',
+      setup: ['e4','c6','d4','d5','Nc3','dxe4','Nxe4','Nd7','Qe2','Ngf6'],
+      solution: ['Nd6#'],
+      intro: 'Чёрные небрежно вывели коня на f6 и перекрыли короля, забыв про связку по линии «e». Поставь мат в 1 ход!',
+      success: 'Блестяще! Пешка e7 связана ферзём e2, поэтому конь на d6 ставит чистый спёртый мат.'
+    },
+    {
+      id: 'trap_caro_reti',
+      title: 'Жертва ферзя Рети',
+      opening: 'Защита Каро-Канн',
+      color: 'w',
+      setup: ['e4','c6','d4','d5','Nc3','dxe4','Nxe4','Nf6','Qd3','e5','dxe5','Qa5+','Bd2','Qxe5','O-O-O','Nxe4'],
+      solution: ['Qd8+','Kxd8','Bg5+','Ke8','Rd8#'],
+      intro: 'Чёрные жадно забрали коня на e4, оставив короля в центре. Найди знаменитую жертву ферзя с матом в 3 хода!',
+      success: 'Легендарный мат Рети! Двойной шах слоном и ладьёй не оставил чёрному королю ни единого шанса.'
+    },
+    {
+      id: 'trap_italian_blackburne',
+      title: 'Ловушка Блэкберна',
+      opening: 'Итальянская партия',
+      color: 'b',
+      setup: ['e4','e5','Nf3','Nc6','Bc4','Nd4','Nxe5'],
+      solution: ['Qg5','Nxf7','Qxg2','Rf1','Qxe4+','Be2','Nf3#'],
+      intro: 'Белые попались на приманку и съели пешку e5! Нападай ферзём на g2 и коня e5 — впереди красивый мат.',
+      success: 'Идеально! Слон e2 связан ферзём, и конь на f3 объявляет эффектный спёртый мат.'
+    },
+    {
+      id: 'trap_italian_liver',
+      title: 'Атака «Жареная печень»',
+      opening: 'Итальянская партия',
+      color: 'w',
+      setup: ['e4','e5','Nf3','Nc6','Bc4','Nf6','Ng5','d5','exd5','Nxd5'],
+      solution: ['Nxf7','Kxf7','Qf3+'],
+      intro: 'Чёрные ошиблись, взяв пешку конём (нужно было 5...Кa5). Взрывай пункт f7 и вытаскивай короля в центр!',
+      success: 'Отлично! После Фf3+ чёрный король под ударом, а конь на d5 связан и атакуется дважды.'
+    },
+    {
+      id: 'trap_petrov_queen',
+      title: 'Ловля ферзя в Русской партии',
+      opening: 'Русская партия (Петрова)',
+      color: 'w',
+      setup: ['e4','e5','Nf3','Nf6','Nxe5','Nxe4'],
+      solution: ['Qe2','Nf6','Nc6+'],
+      intro: 'Чёрные бездумно скопировали ход и забрали пешку e4 вместо 3...d6. Используй открытую линию «e»!',
+      success: 'Есть! Вскрытый шах конём на c6 выигрывает чёрного ферзя на d8.'
+    },
+    {
+      id: 'trap_stafford',
+      title: 'Мат в гамбите Стаффорда',
+      opening: 'Русская партия / Стаффорд',
+      color: 'b',
+      setup: ['e4','e5','Nf3','Nf6','Nxe5','Nc6','Nxc6','dxc6','d3','Bc5','Bg5'],
+      solution: ['Nxe4','Bxd8','Bxf2+','Ke2','Bg4#'],
+      intro: 'Белые связали коня на f6 и чувствуют себя в безопасности. Пожертвуй ферзя и поставь форсированный мат!',
+      success: 'Красота! Слон на g4 ставит мат прямо в центре доски.'
+    },
+    {
+      id: 'trap_sicilian_siberian',
+      title: 'Сибирская ловушка',
+      opening: 'Сицилианская защита',
+      color: 'b',
+      setup: ['e4','c5','d4','cxd4','c3','dxc3','Nxc3','Nc6','Nf3','e6','Bc4','Qc7','O-O','Nf6','Qe2','Ng4','h3'],
+      solution: ['Nd4','Nxd4','Qh2#'],
+      intro: 'Белые решили прогнать коня g4 ходом h3, но не заметили тактического удара в центре. Нападай на ферзя и коня f3!',
+      success: 'Молниеносный мат на h2! Классическая «Сибирская ловушка» против гамбита Смита-Морра.'
+    },
+    {
+      id: 'trap_qgd_elephant',
+      title: 'Слоновая ловушка',
+      opening: 'Отказанный ферзевый гамбит',
+      color: 'b',
+      setup: ['d4','d5','c4','e6','Nc3','Nf6','Bg5','Nbd7','cxd5','exd5','Nxd5'],
+      solution: ['Nxd5','Bxd8','Bb4+','Qd2','Bxd2+'],
+      intro: 'Белые подумали, что конь f6 связан, и забрали «бесплатную» пешку d5. Отдай ферзя, чтобы отыграть его с лишней фигурой!',
+      success: 'Точно! После взятия на d2 чёрные спокойно забирают слона d8 королём и остаются с лишним конём.'
+    },
+    {
+      id: 'trap_qga_greed',
+      title: 'Наказание за жадность на c4',
+      opening: 'Принятый ферзевый гамбит',
+      color: 'w',
+      setup: ['d4','d5','c4','dxc4','e3','b5','a4','c6','axb5','cxb5'],
+      solution: ['Qf3'],
+      intro: 'Чёрные пытались любой ценой удержать лишнюю пешку c4 и ослабили всю большую диагональ. Найди выигрывающий ход!',
+      success: 'Браво! После Фf3 ладья на a8 в ловушке — чёрные теряют как минимум фигуру.'
+    },
+    {
+      id: 'trap_french_queen',
+      title: 'Ловля ферзя во Французской',
+      opening: 'Французская защита',
+      color: 'w',
+      setup: ['e4','e6','d4','d5','e5','c5','c3','Nc6','Nf3','Qb6','Bd3','cxd4','cxd4','Nxd4','Nxd4','Qxd4'],
+      solution: ['Bb5+'],
+      intro: 'Чёрные с радостью съели «бесплатную» пешку d4 ферзём. Найди вскрытый удар с выигрышем ферзя!',
+      success: 'В яблочко! Слон даёт шах с b5, и белый ферзь d1 забирает чёрного ферзя на d4.'
+    },
+    {
+      id: 'trap_ruy_ark',
+      title: 'Ловушка «Ноев ковчег»',
+      opening: 'Испанская партия',
+      color: 'b',
+      setup: ['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','d6','d4','b5','Bb3','Nxd4','Nxd4','exd4','Qxd4'],
+      solution: ['c5','Qd5','Be6','Qc6+','Bd7','Qd5','c4'],
+      intro: 'Белые взяли пешку d4 ферзём, и их слон на b3 оказался в опасности. Поймай белого слона пешками!',
+      success: 'Мастерски! После c5–c4 белый слон b3 полностью замурован и неизбежно гибнет.'
+    },
+    {
+      id: 'trap_london_b7',
+      title: 'Удар по незащищённой пешке b7',
+      opening: 'Лондонская система',
+      color: 'w',
+      setup: ['d4','d5','Bf4','Nf6','e3','c5','c3','Nc6','Nd2','Bf5','Qb3','Qb6','dxc5','Qxc5'],
+      solution: ['Qxb7'],
+      intro: 'Чёрные автоматически отыграли пешку c5 ферзём, бросив ферзевый фланг. Накажи их точным взятием!',
+      success: 'Отлично! После Фxb7 под ударом и ладья a8, и конь c6 — позиция чёрных рушится.'
+    },
+    {
+      id: 'trap_englund_mate',
+      title: 'Гамбит Энглунда: мат на c1',
+      opening: 'Гамбит Энглунда',
+      color: 'b',
+      setup: ['d4','e5','dxe5','Nc6','Nf3','Qe7','Bf4','Qb4+','Bd2','Qxb2','Bc3'],
+      solution: ['Bb4','Qd2','Bxc3','Qxc3','Qc1#'],
+      intro: 'Белые закрыли ладью слоном c3, но оставили первую горизонталь без защиты. Свяжи слона и добей короля!',
+      success: 'Смертельная связка! Ферзь врывается на c1 и ставит мат.'
+    },
+    {
+      id: 'trap_philidor_legal',
+      title: 'Классический мат Легаля',
+      opening: 'Защита Филидора',
+      color: 'w',
+      setup: ['e4','e5','Nf3','d6','Bc4','Bg4','Nc3','g6'],
+      solution: ['Nxe5','Bxd1','Bxf7+','Ke7','Nd5#'],
+      intro: 'Чёрные связали коня f3, но забыли про уязвимый пункт f7. Пожертвуй ферзя и поставь вечный мат Легаля!',
+      success: 'Шедевр! Три лёгкие фигуры ставят мат в центре доски без ферзя.'
+    }
+  ];
 
-  function explainMove(beforeFen, moveObj, stepIdx) {
-    if (!moveObj) return 'Начальная позиция. Сделай или пролистай первый ход, чтобы увидеть объяснение.';
+  // ===== 4. MOVE-BY-MOVE RUSSIAN COMMENTATOR =====
+  const PIECE_GEN = { p:'пешку', n:'коня', b:'слона', r:'ладью', q:'ферзя', k:'короля' };
+  const CENTER_SQ = new Set(['d4','e4','d5','e5']);
 
-    const sideRu = moveObj.color === 'w' ? 'Белые' : 'Чёрные';
-    const oppRu = moveObj.color === 'w' ? 'чёрных' : 'белых';
-    const sanRu = toRuSan(moveObj.san);
-    const key = `${stepIdx}:${moveObj.san}`;
-
-    // Signature opening moves with crystal-clear tailored explanations
-    const signature = {
-      '0:e4': 'Белые сразу захватывают центр пешкой и открывают диагонали для ферзя и белопольного слона.',
-      '0:d4': 'Классический ход в центр: пешка d4 сразу защищена ферзём, открывается дорога для чернопольного слона.',
-      '0:c4': 'Английское начало: белые берут под контроль центральное поле d5 с фланга, оставляя выбор для центральной пешки.',
-      '0:Nf3': 'Гибкое развивающее начало: конь сразу контролирует центральные поля e5 и d4 и готовит быструю рокировку.',
-      '1:c5': 'Сицилианская защита: чёрные не дают белым построить пару пешек e4+d4 и создают асимметричную борьбу за поле d4.',
-      '1:c6': 'Защита Каро-Канн: чёрные готовят мощный удар в центр d7–d5, сохраняя свободным белопольного слона c8.',
-      '1:e6': 'Французская защита: чёрные укрепляют поле d5, чтобы на следующем ходу контратаковать центр ходом d7–d5.',
-      '1:e5': 'Симметричный ответ: чёрные на равных борются за центр и открывают линии своим фигурам.',
-      '1:d5': 'Чёрные сразу закрепляются в центре и препятствуют свободному захвату пространства белыми.',
-      '1:Nf6': 'Гибкое развитие коня: чёрные берут под контроль центральные поля (e4 и d5) и не раскрывают пешечную структуру раньше времени.',
-      '1:f5': 'Голландская защита: чёрные сразу берут под контроль поле e4 и намечают активную игру на королевском фланге.',
-      '2:Bf4': 'Фирменный ход Лондонской системы: слон выходит за пределы будущей пешечной цепи e3–d4–c3, контролируя поле e5.',
-      '2:c4': 'Ферзевый гамбит: белые атакуют центральную пешку d5 с фланга, чтобы получить преимущество в центре.',
-      '2:f4': 'Королевский гамбит: смелая жертва фланговой пешки ради захвата центра и вскрытия линии «f» для атаки.',
-      '4:Bb5': 'Испанская партия: слон давит на коня c6 — главного защитника чёрной пешки e5, готовя борьбу за центр.',
-      '4:Bc4': 'Итальянская партия: слон занимает активнейшую диагональ и сразу нацеливается на слабое поле f7 у короля чёрных.',
-      '4:e5': 'Закрытый вариант: белые захватывают пространство в центре и стесняют развитие фигур соперника.',
-      '5:Bf5': 'Ключевая идея! Чёрные успевают вывести слона за пределы пешечной цепи до того, как закроют его ходом e7–e6.',
-      '5:a6': 'Чёрные немедленно «спрашивают» слона, оттесняя его с активной позиции и получая пространство на ферзевом фланге.',
-      '5:Bc5': 'Активное развитие слона: чёрные целятся на поле f2 и готовят быструю рокировку.',
-      '5:Bb4': 'Острая связка коня c3: чёрные сковывают фигуры белых и борются за контроль над полем e4.'
+  function explainMove(beforeFen, mv, stepIdx) {
+    if (!mv) return 'Начальная позиция. Листай ходы вперёд, чтобы разобрать логику дебюта.';
+    const side = mv.color === 'w' ? 'Белые' : 'Чёрные';
+    const opp = mv.color === 'w' ? 'чёрных' : 'белых';
+    const sanRu = toRuSan(mv.san);
+    const sig = {
+      '0:e4': 'Захват центра пешкой e4 и открытие диагоналей для ферзя и белопольного слона.',
+      '0:d4': 'Классический ход в центр: пешка d4 защищена ферзём, открывается дорога чернопольному слону.',
+      '0:c4': 'Английское начало: контроль центрального поля d5 с фланга и максимальная гибкость.',
+      '0:Nf3': 'Гибкое развитие коня с контролем центральных полей e5 и d4.',
+      '1:c5': 'Сицилианская защита: чёрные сразу борются за поле d4 и уводят игру от симметрии.',
+      '1:c6': 'Защита Каро-Канн: подготовка удара d7–d5, при этом слон c8 остаётся свободным.',
+      '1:e6': 'Французская защита: надёжное укрепление будущего пункта d5.',
+      '1:e5': 'Симметричная борьба за центр на равных с открытием линий своим фигурам.',
+      '1:d5': 'Чёрные сразу закрепляются в центре, не отдавая пространство белым.',
+      '1:Nf6': 'Фигурный контроль центра (поля e4 и d5) без раннего раскрытия пешечной структуры.',
+      '2:Bf4': 'Фирменный ход Лондонской системы: слон выходит за пределы будущей цепи e3–d4–c3.',
+      '2:c4': 'Ферзевый гамбит: фланговый удар по пешке d5 ради перевеса в центре.',
+      '4:Bb5': 'Испанская партия: давление на коня c6, защищающего центральную пешку e5.',
+      '4:Bc4': 'Итальянская партия: слон нацеливается на самое слабое поле чёрных — f7.',
+      '4:e5': 'Закрытый вариант: захват пространства в центре и стеснение фигур соперника.',
+      '5:Bf5': 'Ключевой ход! Слон успевает выйти на активную диагональ до того, как закроется ходом e6.'
     };
-    if (signature[key]) return signature[key];
+    if (sig[`${stepIdx}:${mv.san}`]) return sig[`${stepIdx}:${mv.san}`];
 
     const parts = [];
     const after = new Chess(beforeFen);
-    after.move(moveObj.san);
+    after.move(mv.san);
 
-    // 1. Castling
-    if (moveObj.flags.includes('k')) {
-      parts.push(`${sideRu} делают короткую рокировку: король уходит в безопасное укрытие, а ладья подключается к центру.`);
-    } else if (moveObj.flags.includes('q')) {
-      parts.push(`${sideRu} делают длинную рокировку: король в безопасности, а ладья сразу встаёт на центральную линию «d» — часто это сигнал к острой атаке на королевском фланге.`);
-    }
-    // 2. Captures
-    else if (moveObj.captured) {
-      const capName = PIECE_GEN[moveObj.captured];
-      if (moveObj.piece === 'p' && moveObj.captured === 'p' && CENTER_SQ.has(moveObj.to)) {
-        parts.push(`Размен пешек в центре (${sanRu}): вскрываются линии для фигур и меняется пешечная структура.`);
-      } else if (moveObj.piece === 'b' && moveObj.captured === 'n' && (moveObj.to === 'c6' || moveObj.to === 'c3')) {
-        parts.push(`Слон меняется на коня (${sanRu}), чтобы испортить пешечную структуру ${oppRu} или устранить важного защитника центра.`);
+    if (mv.flags.includes('k')) {
+      parts.push(`${side} делают короткую рокировку: король в безопасности, ладья выходит к центру.`);
+    } else if (mv.flags.includes('q')) {
+      parts.push(`${side} делают длинную рокировку: король уходит на ферзевый фланг, а ладья сразу давит по линии «d».`);
+    } else if (mv.captured) {
+      if (mv.piece === 'p' && mv.captured === 'p' && CENTER_SQ.has(mv.to)) {
+        parts.push(`Размен пешек в центре (${sanRu}): вскрываются линии для активной игры фигур.`);
       } else {
-        parts.push(`${sideRu} забирают ${capName} на ${moveObj.to} (${sanRu}), восстанавливая материальное равновесие или меняя активную фигуру соперника.`);
+        parts.push(`${side} забирают ${PIECE_GEN[mv.captured]} на ${mv.to} (${sanRu}), меняя баланс позиции.`);
       }
-    }
-    // 3. Non-capture Pawn moves
-    else if (moveObj.piece === 'p') {
-      const to = moveObj.to;
-      const file = to[0];
-      const rank = parseInt(to[1], 10);
-      if (CENTER_SQ.has(to)) {
-        parts.push(`${sideRu} захватывают центр пешкой (${sanRu}), ограничивая фигуры ${oppRu} и открывая линии своим фигурам.`);
-      } else if ((file === 'c' || file === 'f') && (rank === 4 || rank === 5)) {
-        parts.push(`Активный фланговый подрыв (${sanRu}): ${sideRu.toLowerCase()} атакуют центр соперника и борются за пространство.`);
-      } else if ((file === 'g' || file === 'b') && (rank === 3 || rank === 6)) {
-        parts.push(`Подготовка фианкетто (${sanRu}): освобождается поле для вывода слона на длинную диагональ.`);
-      } else if ((file === 'a' || file === 'h') && (rank === 3 || rank === 6)) {
-        parts.push(`Профилактический ход (${sanRu}): берётся под контроль важное поле вторжения (или оттесняется фигура соперника).`);
-      } else if ((file === 'a' || file === 'h') && (rank === 4 || rank === 5)) {
-        parts.push(`Агрессивный захват пространства на фланге (${sanRu}) с идеей стеснить позицию ${oppRu} или начать штурм.`);
-      } else if ((file === 'c' || file === 'e' || file === 'd') && (rank === 3 || rank === 6)) {
-        parts.push(`Укрепляющий ход (${sanRu}): ${sideRu.toLowerCase()} надёжно защищают центр и открывают дорогу своим фигурам.`);
-      } else {
-        parts.push(`${sideRu} продвигают пешку на ${to} (${sanRu}), улучшая контроль над важными полями.`);
-      }
-    }
-    // 4. Non-capture Piece moves
-    else {
-      const fromRank = parseInt(moveObj.from[1], 10);
-      const isBackRank = (moveObj.color === 'w' && fromRank === 1) || (moveObj.color === 'b' && fromRank === 8);
-      const pName = PIECE_NOM[moveObj.piece];
-
-      if (moveObj.piece === 'n') {
-        if (['f3', 'c3', 'f6', 'c6'].includes(moveObj.to)) {
-          parts.push(`Гармоничное развитие: конь встаёт на своё лучшее поле (${sanRu}), контролируя центр и поддерживая союзные пешки.`);
-        } else if (['d2', 'e2', 'd7', 'e7'].includes(moveObj.to)) {
-          parts.push(`Гибкое развитие коня (${sanRu}): он не перекрывает дорогу своим пешкам и готов перевестись на более активное поле.`);
-        } else if (['g5', 'b5', 'g4', 'b4'].includes(moveObj.to)) {
-          parts.push(`Острый выпад конём (${sanRu}): создание конкретных угроз и давление на слабые пункты ${oppRu}.`);
-        } else {
-          parts.push(`Перевод коня на ${moveObj.to} (${sanRu}) для борьбы за ключевые центральные поля.`);
-        }
-      } else if (moveObj.piece === 'b') {
-        if (['g2', 'b2', 'g7', 'b7'].includes(moveObj.to)) {
-          parts.push(`Фианкетто слона (${sanRu}): слон встаёт в засаду на большую диагональ, откуда будет давить на центр всю партию.`);
-        } else if (['b5', 'g5', 'b4', 'g4'].includes(moveObj.to)) {
-          parts.push(`Активный выход слона (${sanRu}): связка или давление на фигуры ${oppRu} с борьбой за инициативу.`);
-        } else if (['e2', 'd3', 'c4', 'f4', 'e7', 'd6', 'c5', 'f5'].includes(moveObj.to)) {
-          parts.push(`${isBackRank ? 'Развитие слона' : 'Перевод слона'} на рабочую диагональ (${sanRu}) с подготовкой рокировки и контролем центра.`);
-        } else {
-          parts.push(`Слон занимает позицию на ${moveObj.to} (${sanRu}), укрепляя взаимодействие фигур.`);
-        }
-      } else if (moveObj.piece === 'q') {
-        if (['c2', 'd2', 'e2', 'c7', 'd7', 'e7'].includes(moveObj.to)) {
-          parts.push(`Ферзь аккуратно входит в игру (${sanRu}): защищает ключевые пункты и освобождает последнюю горизонталь, чтобы соединить ладьи.`);
-        } else {
-          parts.push(`Активный выход ферзя (${sanRu}) с давлением на незащищённые поля и фигуры ${oppRu}.`);
-        }
-      } else if (moveObj.piece === 'r') {
-        parts.push(`Ладья занимает открытую или центральную линию (${sanRu}), усиливая давление по вертикали.`);
-      } else {
-        parts.push(`${pName} уходит на ${moveObj.to} (${sanRu}), повышая безопасность позиции.`);
-      }
+    } else if (mv.piece === 'p') {
+      const f = mv.to[0], r = parseInt(mv.to[1], 10);
+      if (CENTER_SQ.has(mv.to)) parts.push(`${side} занимают центр пешкой (${sanRu}), ограничивая фигуры ${opp}.`);
+      else if ((f === 'c' || f === 'f') && (r === 4 || r === 5)) parts.push(`Важный подрыв (${sanRu}): атака на центр соперника и борьба за пространство.`);
+      else if ((f === 'g' || f === 'b') && (r === 3 || r === 6)) parts.push(`Подготовка фианкетто (${sanRu}) — освобождается поле для слона на большой диагонали.`);
+      else if ((f === 'a' || f === 'h') && (r === 3 || r === 6)) parts.push(`Профилактика (${sanRu}): контроль важного поля вторжения или оттеснение фигуры.`);
+      else parts.push(`Укрепление структуры и захват пространства ходом ${sanRu}.`);
+    } else if (mv.piece === 'n') {
+      if (['f3','c3','f6','c6'].includes(mv.to)) parts.push(`Активное развитие коня (${sanRu}) с контролем центральных полей.`);
+      else parts.push(`Перегруппировка коня на ${mv.to} (${sanRu}) для усиления давления.`);
+    } else if (mv.piece === 'b') {
+      if (['g2','b2','g7','b7'].includes(mv.to)) parts.push(`Фианкетто слона (${sanRu}): мощный контроль всей большой диагонали.`);
+      else if (['b5','g5','b4','g4'].includes(mv.to)) parts.push(`Активный выпад слона (${sanRu}) — связка или давление на фигуры ${opp}.`);
+      else parts.push(`Развитие слона на рабочую диагональ (${sanRu}) с подготовкой рокировки.`);
+    } else if (mv.piece === 'q') {
+      parts.push(`Подключение ферзя (${sanRu}): усиление давления и освобождение последней горизонтали для ладей.`);
+    } else if (mv.piece === 'r') {
+      parts.push(`Ладья занимает перспективную линию (${sanRu}) для борьбы за центр.`);
+    } else {
+      parts.push(`Король уходит на более безопасное поле (${sanRu}).`);
     }
 
-    // Add check / mate note
-    if (after.in_checkmate()) {
-      parts.push('Мат! Партия завершена.');
-    } else if (after.in_check()) {
-      parts.push('Объявлен шах — соперник вынужден реагировать немедленно.');
-    } else if (stepIdx >= 10 && EXT_CENTER.has(moveObj.to) && !moveObj.captured && moveObj.piece !== 'p') {
-      parts.push('Фигура усиливает контроль над центром.');
-    }
-
+    if (after.in_checkmate()) parts.push('Мат!');
+    else if (after.in_check()) parts.push('Шах — соперник обязан немедленно защищаться.');
     return parts.join(' ');
   }
 
-  // ===== 4. EXTRA CURATED LINES (Guarantees 20+ lines for London System & Classics even offline) =====
+  // ===== 5. EXTRA LONDON LINES & OFFLINE FALLBACK =====
   const BONUS_LONDON_LINES = [
-    ["D00", "London System: Классическая расстановка против 1...d5", "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 O-O 6. Nbd2"],
-    ["D00", "London System: Подрыв чёрных ходом c5", "1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 e6 6. Ngf3"],
-    ["D00", "London System: Выпад ферзём Фb6 на пешку b2", "1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 5. Qb3 c4 6. Qc2"],
-    ["D00", "London System: Ранний размен слонов Сd6", "1. d4 d5 2. Bf4 Bf5 3. e3 e6 4. Bd3 Bxd3 5. Qxd3 Nf6 6. Nf3"],
-    ["D00", "London System: Агрессивное Кe5 и Сd3", "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Bd3 Bd6 7. Bg3"],
-    ["D00", "London System: Против Староиндийской (g6, Сg7)", "1. d4 Nf6 2. Bf4 g6 3. Nc3 d5 4. e3 Bg7 5. h4 O-O 6. h5"],
-    ["D00", "London System: Тихая схема против g6", "1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3"],
-    ["D00", "London System: Против 1...Кf6 и 2...e6", "1. d4 Nf6 2. Bf4 e6 3. e3 c5 4. c3 b6 5. Nd2 Bb7 6. Ngf3"],
-    ["D00", "London System: Против раннего 2...c5", "1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3 cxd4 5. exd4 d5 6. Nb5"],
-    ["D00", "London System: Вариант с h4 и атакой на короля", "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Ne5"],
-    ["D00", "London System: Против Славянской структуры (c6)", "1. d4 d5 2. Bf4 c6 3. e3 Bf5 4. c4 e6 5. Nc3 Nf6 6. Qb3"],
-    ["D00", "London System: Лондон Джобавы (Кc3 + Сf4)", "1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Na6 5. e3 c6 6. Nc3"],
-    ["D00", "London System: Лондон Джобавы против 2...Сf5", "1. d4 d5 2. Nc3 Nf6 3. Bf4 Bf5 4. f3 e6 5. g4 Bg6 6. h4"],
-    ["D00", "London System: Против Голландской (1...f5)", "1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. Be2 Bb7 6. O-O"],
-    ["D00", "London System: Против 2...Кh5 (охота за слоном)", "1. d4 Nf6 2. Bf4 Nh5 3. Bg5 h6 4. Bh4 g5 5. e3 Nf6 6. Bg3"],
-    ["D00", "London System: Размен на f4 с вскрытием линии h", "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 Bxg3 6. hxg3"],
-    ["D00", "London System: Против 3...Сg4 (связка коня)", "1. d4 d5 2. Bf4 Nf6 3. e3 Bg4 4. f3 Bh5 5. c4 e6 6. Nc3"],
-    ["D00", "London System: Схема с c4 (переход к ферзевому)", "1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c4 cxd4 5. exd4 Nc6 6. Nc3"],
-    ["D00", "London System: Защита пешки b2 ходом Фc1/Фb3", "1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 Bf5 7. Qc1"],
-    ["D00", "London System: Форпост Кe5 с поддержкой f4", "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Ne5 O-O 6. Nd2 c5 7. c3"]
+    ["D00","London System: Классическая расстановка против 1...d5","1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 O-O 6. Nbd2"],
+    ["D00","London System: Подрыв чёрных ходом c5","1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 e6 6. Ngf3"],
+    ["D00","London System: Выпад ферзём Фb6 на b2","1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 5. Qb3 c4 6. Qc2"],
+    ["D00","London System: Ранний размен слонов Сd6","1. d4 d5 2. Bf4 Bf5 3. e3 e6 4. Bd3 Bxd3 5. Qxd3 Nf6 6. Nf3"],
+    ["D00","London System: Схема с Кd2 и Сd3","1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Bd3 Bd6 7. Bg3"],
+    ["D00","London System: Атака h4–h5 против g6","1. d4 Nf6 2. Bf4 g6 3. Nc3 d5 4. e3 Bg7 5. h4 O-O 6. h5"],
+    ["D00","London System: Тихая схема против g6","1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3"],
+    ["D00","London System: Против 1...Кf6 и 2...e6","1. d4 Nf6 2. Bf4 e6 3. e3 c5 4. c3 b6 5. Nd2 Bb7 6. Ngf3"],
+    ["D00","London System: Против раннего 2...c5","1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3 cxd4 5. exd4 d5 6. Nb5"],
+    ["D00","London System: Форпост Кe5 с атакой","1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Ne5"],
+    ["D00","London System: Против Славянской (c6)","1. d4 d5 2. Bf4 c6 3. e3 Bf5 4. c4 e6 5. Nc3 Nf6 6. Qb3"],
+    ["D00","London System: Лондон Джобавы (Кc3 + Сf4)","1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Na6 5. e3 c6 6. Nc3"],
+    ["D00","London System: Лондон Джобавы против 2...Сf5","1. d4 d5 2. Nc3 Nf6 3. Bf4 Bf5 4. f3 e6 5. g4 Bg6 6. h4"],
+    ["D00","London System: Против Голландской (1...f5)","1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. Be2 Bb7 6. O-O"],
+    ["D00","London System: Против охоты 2...Кh5","1. d4 Nf6 2. Bf4 Nh5 3. Bg5 h6 4. Bh4 g5 5. e3 Nf6 6. Bg3"],
+    ["D00","London System: Вскрытие линии h после Сxg3","1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 Bxg3 6. hxg3"],
+    ["D00","London System: Против связки 3...Сg4","1. d4 d5 2. Bf4 Nf6 3. e3 Bg4 4. f3 Bh5 5. c4 e6 6. Nc3"],
+    ["D00","London System: Переход с c4","1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c4 cxd4 5. exd4 Nc6 6. Nc3"],
+    ["D00","London System: Надёжная защита пешки b2","1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 Bf5 7. Qc1"],
+    ["D00","London System: Крепость Кe5 + Кd2","1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Ne5 O-O 6. Nd2 c5 7. c3"]
   ];
 
-  const FALLBACK_OFFLINE = [
-    ...BONUS_LONDON_LINES,
-    ["B12", "Caro-Kann Defense: Advance Variation", "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5"],
-    ["B12", "Caro-Kann Defense: Advance Variation, Tal Variation", "1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5 5. c4 e6"],
-    ["B13", "Caro-Kann Defense: Exchange Variation", "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3"],
-    ["B14", "Caro-Kann Defense: Panov Attack", "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3"],
-    ["B18", "Caro-Kann Defense: Classical Variation", "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6"],
-    ["C50", "Italian Game: Giuoco Piano", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3"],
-    ["C51", "Italian Game: Evans Gambit", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3"],
-    ["C55", "Italian Game: Two Knights Defense", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5"],
-    ["B90", "Sicilian Defense: Najdorf Variation", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"],
-    ["B70", "Sicilian Defense: Dragon Variation", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6"],
-    ["C65", "Ruy Lopez: Berlin Defense", "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4"]
-  ];
+  // ===== 6. BOTS BY RATING (800 / 1200 / 1600) + BLUNDER CHECKER =====
+  const BOTS = {
+    '800': {
+      name: 'Макс (800)', avatar: '🙂', depth: 1, noise: 95,
+      lines: ['Хм, попробую так!', 'Надеюсь, ничего не зевнул...', 'Интересный дебют, играем дальше!', 'Неплохой ход! Мой ответ готов.']
+    },
+    '1200': {
+      name: 'Артур (1200)', avatar: '🧐', depth: 2, noise: 22,
+      lines: ['Неплохо, но у меня есть контригра.', 'Проверим, как ты держишь центр.', 'Хорошая позиция, продолжаем борьбу.', 'Интересный план — отвечаю!']
+    },
+    '1600': {
+      name: 'Гросс-Бот (1600)', avatar: '🤖', depth: 2, noise: 0,
+      lines: ['Точный расчёт — лучший друг шахматиста.', 'Посмотрим, как ты реализуешь перевес.', 'Позиция острая, не расслабляйся.', 'Ищу сильнейшее продолжение.']
+    }
+  };
 
-  // ===== 5. LIGHTWEIGHT BUILT-IN CHESS BOT (FOR CONTINUING AFTER OPENING) =====
-  const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+  const PIECE_VAL = { p:100, n:320, b:330, r:500, q:900, k:20000 };
   const PST = {
-    p: [
-      [0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],
-      [5,5,10,27,27,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],
-      [5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]
-    ],
-    n: [
-      [-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],
-      [-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],
-      [-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]
-    ],
-    b: [
-      [-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],
-      [-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],
-      [-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]
-    ],
-    r: [
-      [0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],
-      [-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],
-      [-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]
-    ],
-    q: [
-      [-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],
-      [-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],
-      [-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]
-    ],
-    k: [
-      [-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],
-      [-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],
-      [-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],
-      [20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]
-    ]
+    p: [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,27,27,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]],
+    n: [[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],[-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]],
+    b: [[-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],[-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],[-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]],
+    r: [[0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]],
+    q: [[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],[-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],[-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]],
+    k: [[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]]
   };
 
   function evaluateBoard(game) {
     if (game.in_checkmate()) return game.turn() === 'w' ? -99999 : 99999;
     if (game.in_draw() || game.in_stalemate()) return 0;
-    const board = game.board();
+    const b = game.board();
     let score = 0;
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
-        const p = board[r][c];
+        const p = b[r][c];
         if (!p) continue;
-        const val = PIECE_VAL[p.type] + (p.color === 'w' ? PST[p.type][r][c] : PST[p.type][7 - r][c]);
-        score += p.color === 'w' ? val : -val;
+        const v = PIECE_VAL[p.type] + (p.color === 'w' ? PST[p.type][r][c] : PST[p.type][7 - r][c]);
+        score += p.color === 'w' ? v : -v;
       }
     }
     return score;
   }
 
   let botNodes = 0;
-  function quiesce(game, alpha, beta, maximizing, qDepth) {
+  function quiesce(game, alpha, beta, maxing, qd) {
     botNodes++;
-    const standPat = evaluateBoard(game);
-    if (qDepth <= 0 || botNodes > 6500) return standPat;
-
-    if (maximizing) {
-      if (standPat >= beta) return beta;
-      if (alpha < standPat) alpha = standPat;
+    const sp = evaluateBoard(game);
+    if (qd <= 0 || botNodes > 6000) return sp;
+    if (maxing) {
+      if (sp >= beta) return beta;
+      if (alpha < sp) alpha = sp;
       const caps = game.moves({ verbose: true }).filter(m => m.captured);
       caps.sort((a, b) => PIECE_VAL[b.captured] - PIECE_VAL[a.captured]);
       for (const m of caps) {
         game.move(m);
-        const score = quiesce(game, alpha, beta, false, qDepth - 1);
+        const sc = quiesce(game, alpha, beta, false, qd - 1);
         game.undo();
-        if (score >= beta) return beta;
-        if (score > alpha) alpha = score;
+        if (sc >= beta) return beta;
+        if (sc > alpha) alpha = sc;
       }
       return alpha;
     } else {
-      if (standPat <= alpha) return alpha;
-      if (beta > standPat) beta = standPat;
+      if (sp <= alpha) return alpha;
+      if (beta > sp) beta = sp;
       const caps = game.moves({ verbose: true }).filter(m => m.captured);
       caps.sort((a, b) => PIECE_VAL[b.captured] - PIECE_VAL[a.captured]);
       for (const m of caps) {
         game.move(m);
-        const score = quiesce(game, alpha, beta, true, qDepth - 1);
+        const sc = quiesce(game, alpha, beta, true, qd - 1);
         game.undo();
-        if (score <= alpha) return alpha;
-        if (score < beta) beta = score;
+        if (sc <= alpha) return alpha;
+        if (sc < beta) beta = sc;
       }
       return beta;
     }
   }
 
-  function alphaBeta(game, depth, alpha, beta, maximizing) {
+  function alphaBeta(game, depth, alpha, beta, maxing) {
     botNodes++;
     if (game.game_over()) return evaluateBoard(game);
-    if (depth === 0 || botNodes > 6500) return quiesce(game, alpha, beta, maximizing, 2);
-
+    if (depth === 0 || botNodes > 6000) return quiesce(game, alpha, beta, maxing, 2);
     const moves = game.moves({ verbose: true });
-    moves.sort((a, b) => {
-      const sa = (a.captured ? PIECE_VAL[a.captured] * 10 - PIECE_VAL[a.piece] : 0) + (a.san.includes('+') ? 40 : 0);
-      const sb = (b.captured ? PIECE_VAL[b.captured] * 10 - PIECE_VAL[b.piece] : 0) + (b.san.includes('+') ? 40 : 0);
-      return sb - sa;
-    });
-
-    if (maximizing) {
+    moves.sort((a, b) => (b.captured ? PIECE_VAL[b.captured] : 0) - (a.captured ? PIECE_VAL[a.captured] : 0));
+    if (maxing) {
       let best = -Infinity;
       for (const m of moves) {
         game.move(m);
-        const val = alphaBeta(game, depth - 1, alpha, beta, false);
+        const v = alphaBeta(game, depth - 1, alpha, beta, false);
         game.undo();
-        if (val > best) best = val;
-        if (val > alpha) alpha = val;
+        if (v > best) best = v;
+        if (v > alpha) alpha = v;
         if (beta <= alpha) break;
       }
       return best;
@@ -1676,62 +1728,63 @@
       let best = Infinity;
       for (const m of moves) {
         game.move(m);
-        const val = alphaBeta(game, depth - 1, alpha, beta, true);
+        const v = alphaBeta(game, depth - 1, alpha, beta, true);
         game.undo();
-        if (val < best) best = val;
-        if (val < beta) beta = val;
+        if (v < best) best = v;
+        if (v < beta) beta = v;
         if (beta <= alpha) break;
       }
       return best;
     }
   }
 
-  function findBestBotMove(fen) {
+  function searchBestMove(fen, depth = 2, noise = 0) {
     const sim = new Chess(fen);
     const moves = sim.moves({ verbose: true });
-    if (!moves.length) return null;
-
+    if (!moves.length) return { move: null, score: evaluateBoard(sim) };
     botNodes = 0;
     const isMax = sim.turn() === 'w';
     let bestMove = moves[0];
     let bestScore = isMax ? -Infinity : Infinity;
-
-    // Slight shuffle for natural variety among equal moves
     moves.sort(() => Math.random() - 0.5);
     moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
 
     for (const m of moves) {
       sim.move(m);
-      const score = alphaBeta(sim, 2, -Infinity, Infinity, !isMax);
+      let sc = alphaBeta(sim, depth - 1, -Infinity, Infinity, !isMax);
+      if (noise > 0) sc += (Math.random() - 0.5) * noise * 2;
       sim.undo();
-      if (isMax ? score > bestScore : score < bestScore) {
-        bestScore = score;
+      if (isMax ? sc > bestScore : sc < bestScore) {
+        bestScore = sc;
         bestMove = m;
       }
     }
-    return bestMove;
+    return { move: bestMove, score: bestScore };
   }
 
-  // ===== 6. APP STATE =====
-  const PIECE_UNICODE = {
-    wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
-    bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
-  };
+  // ===== 7. APP STATE & STORAGE =====
+  const PIECE_UNICODE = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
+  const THEMES = ['green', 'wood', 'blue', 'slate'];
+  const STORAGE_KEY = 'openingboss_v3_progress';
+  const DB_CACHE_KEY = 'openingboss_v3_db_cache';
 
   let allFamilies = [];
   let selectedFamily = null;
   let selectedVar = null;
 
-  let mode = 'study';         // 'study' | 'practice' | 'quiz'
-  let isSparring = false;     // true when continuing game after opening ends
+  let mode = 'study';         // 'study' | 'practice' | 'traps' | 'quiz'
+  let isSparring = false;
   let sparringStartStep = 0;
-  let sparringMoves = [];     // [{ from, to, san, beforeFen }]
+  let sparringMoves = [];
   let sparringPlayerColor = 'w';
+  let selectedBotElo = '1200';
+  let pendingBlunder = false;
 
-  let scopeFilter = 'rich20'; // 'rich20' (20+ variations) | 'all'
+  let scopeFilter = 'rich20'; // 'rich20' | 'fav' | 'all'
   let firstMoveFilter = 'all';
   let searchQuery = '';
   let varSearchQuery = '';
+  let showPlanOverlay = false;
 
   let chess = new Chess();
   let boardOrientation = 'w';
@@ -1739,23 +1792,71 @@
   let practiceMix = false;
 
   let currentStep = 0;
-  let parsedSteps = [];       // [{ from, to, san, beforeFen }]
+  let parsedSteps = [];
   let selectedSquare = null;
   let hintArrow = null;
+  let moveBadge = null;       // { sq, type: 'book'|'best'|'mistake'|'hint' }
   let autoplayTimer = null;
   let opponentTimer = null;
   let quizTimer = null;
   let hadMistakeInLine = false;
   let soundEnabled = true;
 
-  const STORAGE_KEY = 'openingboss_progress_v2';
-  let progress = loadProgress();
+  // Trap state
+  let currentTrapIdx = 0;
+  let trapStep = 0;
+  let trapSolvedNow = false;
+
+  // Quiz state
   let quizTarget = null;
   let quizAnswered = false;
 
-  // ===== 7. AUDIO =====
+  let progress = loadProgress();
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('openingboss_progress_v2');
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (!p.favs) p.favs = {};
+        if (!p.trapsSolved) p.trapsSolved = {};
+        if (!p.daily || p.daily.date !== todayStr()) p.daily = { date: todayStr(), count: 0 };
+        if (!p.theme) p.theme = 'green';
+        return p;
+      }
+    } catch (e) {}
+    return { learned: {}, streak: 0, favs: {}, trapsSolved: {}, daily: { date: todayStr(), count: 0 }, theme: 'green' };
+  }
+
+  function saveProgress() {
+    if (progress.daily.date !== todayStr()) progress.daily = { date: todayStr(), count: 0 };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    const dc = progress.daily.count;
+    document.getElementById('statGoal').textContent = dc >= 5 ? `${dc}/5 🏆` : `${dc}/5`;
+    document.getElementById('goalPill').classList.toggle('goal-done', dc >= 5);
+    document.getElementById('statStreak').textContent = progress.streak || 0;
+  }
+
+  function bumpDailyGoal() {
+    if (progress.daily.date !== todayStr()) progress.daily = { date: todayStr(), count: 0 };
+    progress.daily.count++;
+    saveProgress();
+  }
+
+  // ===== 8. AUDIO & HAPTICS =====
   let audioCtx = null;
+  function vibrate(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+
   function playTone(type) {
+    if (type === 'move') vibrate(12);
+    if (type === 'capture') vibrate(26);
+    if (type === 'error') vibrate([35, 30, 35]);
+    if (type === 'success') vibrate([20, 40, 30]);
+
     if (!soundEnabled) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1763,71 +1864,83 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain); gain.connect(audioCtx.destination);
-      if (type === 'move') {
+      if (type === 'move' || type === 'capture') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(115, now + 0.06);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.start(now); osc.stop(now + 0.07);
+        osc.frequency.setValueAtTime(type === 'capture' ? 185 : 230, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
+        gain.gain.setValueAtTime(type === 'capture' ? 0.22 : 0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.start(now); osc.stop(now + 0.075);
       } else if (type === 'error') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.setValueAtTime(155, now);
         osc.frequency.linearRampToValueAtTime(95, now + 0.16);
         gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-        osc.start(now); osc.stop(now + 0.17);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
       } else if (type === 'success') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(523, now);
         osc.frequency.setValueAtTime(659, now + 0.09);
         osc.frequency.setValueAtTime(784, now + 0.18);
         gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-        osc.start(now); osc.stop(now + 0.34);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
       }
     } catch (e) {}
   }
 
-  function loadProgress() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('openingboss_progress_v1');
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return { learned: {}, streak: 0 };
+  function applyTheme(t) {
+    document.body.classList.remove('theme-wood', 'theme-blue', 'theme-slate');
+    if (t !== 'green') document.body.classList.add('theme-' + t);
+    progress.theme = t;
+    saveProgress();
   }
 
-  function saveProgress() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
-    document.getElementById('statLearned').textContent = Object.keys(progress.learned).length;
-    document.getElementById('statStreak').textContent = progress.streak || 0;
-  }
-
-  // ===== 8. LOAD & PROCESS DATABASE =====
+  // ===== 9. LOAD DATABASE (WITH INSTANT OFFLINE CACHE) =====
   async function loadDatabase() {
-    const files = ['a', 'b', 'c', 'd', 'e'];
+    // 1. Try instant local cache first
+    try {
+      const cached = localStorage.getItem(DB_CACHE_KEY);
+      if (cached) {
+        const rows = JSON.parse(cached);
+        if (Array.isArray(rows) && rows.length > 500) {
+          buildCatalog([...BONUS_LONDON_LINES, ...rows]);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    const files = ['a','b','c','d','e'];
     const baseUrl = 'https://raw.githubusercontent.com/lichess-org/chess-openings/master/';
-    let rawRows = [...BONUS_LONDON_LINES];
+    let fetched = [];
 
     try {
       const responses = await Promise.all(
-        files.map(f => fetch(`${baseUrl}${f}.tsv`).then(r => {
-          if (!r.ok) throw new Error(r.status);
-          return r.text();
-        }))
+        files.map(f => fetch(`${baseUrl}${f}.tsv`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
       );
       responses.forEach(text => {
         const lines = text.split('\n');
         for (let i = 1; i < lines.length; i++) {
-          const parts = lines[i].trim().split('\t');
-          if (parts.length >= 3) rawRows.push(parts);
+          const p = lines[i].trim().split('\t');
+          if (p.length >= 3) fetched.push([p[0], p[1], p[2]]);
         }
       });
+      try { localStorage.setItem(DB_CACHE_KEY, JSON.stringify(fetched)); } catch (e) {}
     } catch (err) {
-      rawRows = FALLBACK_OFFLINE;
+      fetched = [
+        ["B12","Caro-Kann Defense: Advance Variation","1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5"],
+        ["B12","Caro-Kann Defense: Advance Variation, Tal Variation","1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5 5. c4 e6"],
+        ["B13","Caro-Kann Defense: Exchange Variation","1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3"],
+        ["B14","Caro-Kann Defense: Panov Attack","1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3"],
+        ["C50","Italian Game: Giuoco Piano","1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3"],
+        ["C51","Italian Game: Evans Gambit","1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3"],
+        ["B90","Sicilian Defense: Najdorf Variation","1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"],
+        ["C65","Ruy Lopez: Berlin Defense","1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4"]
+      ];
     }
 
-    buildCatalog(rawRows);
+    buildCatalog([...BONUS_LONDON_LINES, ...fetched]);
   }
 
   function normalizeFamilyAndVar(fullName) {
@@ -1836,101 +1949,57 @@
 
     if (fullName.includes('London System') || fullName.includes('Rapport-Jobava')) {
       familyName = 'London System';
-      const cleaned = fullName
-        .replace(/^Queen's Pawn Game:\s*/i, '')
-        .replace(/^London System:?\s*/i, '')
-        .trim();
-      varName = cleaned || 'Основная линия';
+      varName = fullName.replace(/^Queen's Pawn Game:\s*/i, '').replace(/^London System:?\s*/i, '').trim() || 'Основная линия';
       return { familyName, varName };
     }
+    if (fullName.startsWith("King's Gambit Accepted")) return { familyName: "King's Gambit", varName: 'Принятый: ' + (fullName.split(':')[1]?.trim() || 'Главная линия') };
+    if (fullName.startsWith("King's Gambit Declined")) return { familyName: "King's Gambit", varName: 'Отказанный: ' + (fullName.split(':')[1]?.trim() || 'Главная линия') };
+    if (fullName.startsWith("Vienna Gambit")) return { familyName: "Vienna Game", varName: 'Венский гамбит' + (fullName.includes(':') ? ': ' + fullName.split(':')[1].trim() : '') };
 
-    // Merge King's Gambit Accepted / Declined into King's Gambit
-    if (fullName.startsWith("King's Gambit Accepted")) {
-      return {
-        familyName: "King's Gambit",
-        varName: 'Принятый: ' + (fullName.split(':')[1]?.trim() || 'Главная линия')
-      };
-    }
-    if (fullName.startsWith("King's Gambit Declined")) {
-      return {
-        familyName: "King's Gambit",
-        varName: 'Отказанный: ' + (fullName.split(':')[1]?.trim() || 'Главная линия')
-      };
-    }
-    if (fullName.startsWith("Danish Gambit Accepted") || fullName.startsWith("Danish Gambit Declined")) {
-      const tag = fullName.includes('Accepted') ? 'Принятый' : 'Отказанный';
-      return {
-        familyName: "Danish Gambit",
-        varName: tag + (fullName.includes(':') ? ': ' + fullName.split(':')[1].trim() : '')
-      };
-    }
-    if (fullName.startsWith("Vienna Gambit")) {
-      return {
-        familyName: "Vienna Game",
-        varName: 'Венский гамбит' + (fullName.includes(':') ? ': ' + fullName.split(':')[1].trim() : '')
-      };
-    }
-
-    const colonIdx = fullName.indexOf(':');
-    if (colonIdx !== -1) {
-      familyName = fullName.slice(0, colonIdx).trim();
-      varName = fullName.slice(colonIdx + 1).trim();
+    const idx = fullName.indexOf(':');
+    if (idx !== -1) {
+      familyName = fullName.slice(0, idx).trim();
+      varName = fullName.slice(idx + 1).trim();
     }
     return { familyName, varName };
   }
 
   function buildCatalog(rows) {
     const map = new Map();
-
     rows.forEach(([eco, fullName, pgn]) => {
       const moves = pgn.replace(/\d+\.+\s*/g, '').trim().split(/\s+/).filter(Boolean);
       if (moves.length < 3) return;
-
       const { familyName, varName } = normalizeFamilyAndVar(fullName);
       const ruName = translateTextToRu(familyName);
       const ruVar = translateTextToRu(varName);
 
       if (!map.has(familyName)) {
-        map.set(familyName, {
-          name: familyName,
-          ruName,
-          firstMove: moves[0],
-          variations: [],
-          seenPgn: new Set()
-        });
+        map.set(familyName, { name: familyName, ruName, firstMove: moves[0], variations: [], seen: new Set() });
       }
-
       const fam = map.get(familyName);
       const key = moves.join(' ');
-      if (fam.seenPgn.has(key)) return;
-      fam.seenPgn.add(key);
-
+      if (fam.seen.has(key)) return;
+      fam.seen.add(key);
       fam.variations.push({
         id: `${eco}_${familyName}_${moves.join('_')}`,
-        eco,
-        familyName,
-        ruFamilyName: ruName,
-        origVar: varName,
-        variation: ruVar,
-        moves,
-        ruPgn: formatMovesRu(moves)
+        eco, familyName, ruFamilyName: ruName, origVar: varName, variation: ruVar, moves, ruPgn: formatMovesRu(moves)
       });
     });
 
     allFamilies = Array.from(map.values()).map(f => {
-      delete f.seenPgn;
+      delete f.seen;
       f.variations.sort((a, b) => a.moves.length - b.moves.length || a.variation.localeCompare(b.variation, 'ru'));
       return f;
     });
 
-    // Sort: openings with curated guides + highest variation count first
     allFamilies.sort((a, b) => {
-      const guideA = OPENING_GUIDES[a.name] ? 80 : 0;
-      const guideB = OPENING_GUIDES[b.name] ? 80 : 0;
-      return (b.variations.length + guideB) - (a.variations.length + guideA);
+      const gA = OPENING_GUIDES[a.name] ? 80 : 0;
+      const gB = OPENING_GUIDES[b.name] ? 80 : 0;
+      return (b.variations.length + gB) - (a.variations.length + gA);
     });
 
     renderOpeningsList();
+    renderTrapsList();
     const starter = allFamilies.find(f => f.name === 'Caro-Kann Defense') || allFamilies[0];
     if (starter) selectFamily(starter, 0);
   }
@@ -1944,22 +2013,44 @@
     return out.trim();
   }
 
-  // ===== 9. CATALOG, GUIDE & VARIATIONS UI =====
+  // ===== 10. COACH BUBBLE HELPER =====
+  function setCoach({ avatar = '🧑‍🏫', name = 'Тренер', text, tone = '', actions = [] }) {
+    const bar = document.getElementById('coachBar');
+    bar.className = 'coach-bar' + (tone ? ' ' + tone : '');
+    document.getElementById('coachAvatar').textContent = avatar;
+    document.getElementById('coachName').textContent = name;
+    document.getElementById('coachText').textContent = text;
+
+    const actEl = document.getElementById('coachActions');
+    actEl.innerHTML = '';
+    if (actions.length) {
+      actEl.classList.add('visible');
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'btn small ' + (a.cls || '');
+        b.textContent = a.label;
+        b.addEventListener('click', a.onClick);
+        actEl.appendChild(b);
+      });
+    } else {
+      actEl.classList.remove('visible');
+    }
+  }
+
+  // ===== 11. CATALOG, GUIDE & VARIATIONS UI =====
   function getFilteredFamilies() {
     const q = searchQuery.trim().toLowerCase();
     return allFamilies.filter(f => {
       if (scopeFilter === 'rich20' && f.variations.length < 20) return false;
+      if (scopeFilter === 'fav' && !progress.favs[f.name]) return false;
       if (firstMoveFilter !== 'all') {
         if (firstMoveFilter === 'other') {
-          if (['e4', 'd4', 'c4', 'Nf3'].includes(f.firstMove)) return false;
-        } else if (f.firstMove !== firstMoveFilter) {
-          return false;
-        }
+          if (['e4','d4','c4','Nf3'].includes(f.firstMove)) return false;
+        } else if (f.firstMove !== firstMoveFilter) return false;
       }
       if (!q) return true;
-      return f.ruName.toLowerCase().includes(q) ||
-             f.name.toLowerCase().includes(q) ||
-             f.variations.some(v => v.variation.toLowerCase().includes(q) || v.origVar.toLowerCase().includes(q));
+      return f.ruName.toLowerCase().includes(q) || f.name.toLowerCase().includes(q) ||
+             f.variations.some(v => v.variation.toLowerCase().includes(q));
     });
   }
 
@@ -1967,26 +2058,44 @@
     const container = document.getElementById('openingsList');
     const list = getFilteredFamilies();
     if (!list.length) {
-      container.innerHTML = '<div class="loading-box">Ничего не найдено</div>';
+      container.innerHTML = scopeFilter === 'fav'
+        ? '<div class="loading-box">Нажми ☆ рядом с нужными дебютами, чтобы собрать свой репертуар!</div>'
+        : '<div class="loading-box">Ничего не найдено</div>';
       return;
     }
 
     container.innerHTML = '';
     list.forEach(fam => {
       const learnedCount = fam.variations.filter(v => progress.learned[v.id]).length;
+      const pct = fam.variations.length ? Math.round((learnedCount / fam.variations.length) * 100) : 0;
+      const isFav = !!progress.favs[fam.name];
+
       const el = document.createElement('div');
       el.className = 'opening-item' + (selectedFamily && selectedFamily.name === fam.name ? ' active' : '');
       el.innerHTML = `
-        <div class="opening-title-ru">
-          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(fam.ruName)}</span>
+        <div class="opening-head">
+          <button class="star-btn ${isFav ? 'fav' : ''}" title="В мой репертуар">${isFav ? '★' : '☆'}</button>
+          <span class="opening-title-ru">${escapeHtml(fam.ruName)}</span>
           <span class="badge ${learnedCount > 0 ? 'done' : ''}">${learnedCount}/${fam.variations.length}</span>
         </div>
-        <div class="opening-meta">Первый ход: 1. ${toRuSan(fam.firstMove)} · ${fam.variations.length} вар.</div>
+        <div class="mastery-row">
+          <div class="mastery-bar"><div class="mastery-fill" style="width:${pct}%"></div></div>
+          <span class="mastery-pct">${pct}% · 1. ${toRuSan(fam.firstMove)}</span>
+        </div>
       `;
+
+      el.querySelector('.star-btn').addEventListener('click', e => {
+        e.stopPropagation();
+        if (progress.favs[fam.name]) delete progress.favs[fam.name];
+        else progress.favs[fam.name] = true;
+        saveProgress();
+        renderOpeningsList();
+      });
+
       el.addEventListener('click', () => {
         selectFamily(fam, 0);
         closeDrawer();
-        if (mode === 'quiz') setMode('study');
+        if (mode === 'quiz' || mode === 'traps') setMode('study');
       });
       container.appendChild(el);
     });
@@ -1997,42 +2106,22 @@
     const g = getOpeningGuide(selectedFamily);
     document.getElementById('guideContent').innerHTML = `
       <div style="font-size:16px; font-weight:800;">${escapeHtml(selectedFamily.ruName)}</div>
-      <div class="guide-section">
-        <h4>🎯 Суть дебюта</h4>
-        <div>${escapeHtml(g.essence)}</div>
-      </div>
-      <div class="guide-section">
-        <h4>♔ Главный план белых</h4>
-        <div>${escapeHtml(g.whitePlan)}</div>
-      </div>
-      <div class="guide-section">
-        <h4>♚ Главный план чёрных</h4>
-        <div>${escapeHtml(g.blackPlan)}</div>
-      </div>
-      <div class="guide-section">
-        <h4>💡 На что обращать внимание</h4>
-        <div>${escapeHtml(g.keyIdea)}</div>
-      </div>
+      <div class="guide-section"><h4>🎯 Суть дебюта</h4><div>${escapeHtml(g.essence)}</div></div>
+      <div class="guide-section"><h4>♔ Главный план белых</h4><div>${escapeHtml(g.whitePlan)}</div></div>
+      <div class="guide-section"><h4>♚ Главный план чёрных</h4><div>${escapeHtml(g.blackPlan)}</div></div>
+      <div class="guide-section"><h4>💡 Ключевая идея</h4><div>${escapeHtml(g.keyIdea)}</div></div>
     `;
   }
 
   function renderVariationsList() {
     const listEl = document.getElementById('variationsList');
     if (!selectedFamily) return;
-
     const q = varSearchQuery.trim().toLowerCase();
-    const vars = selectedFamily.variations.filter(v =>
-      !q || v.variation.toLowerCase().includes(q) || v.origVar.toLowerCase().includes(q)
-    );
+    const vars = selectedFamily.variations.filter(v => !q || v.variation.toLowerCase().includes(q) || v.origVar.toLowerCase().includes(q));
 
     document.getElementById('varCountTab').textContent = selectedFamily.variations.length;
     document.getElementById('curOpeningHeader').textContent = selectedFamily.ruName;
     listEl.innerHTML = '';
-
-    if (!vars.length) {
-      listEl.innerHTML = '<div class="loading-box">Вариации не найдены</div>';
-      return;
-    }
 
     vars.forEach(v => {
       const isLearned = !!progress.learned[v.id];
@@ -2040,12 +2129,12 @@
       el.className = 'var-item' + (selectedVar && selectedVar.id === v.id ? ' active' : '');
       el.innerHTML = `
         <div style="min-width:0; flex:1;">
-          <div style="font-weight:600; line-height:1.3;">${escapeHtml(v.variation)}</div>
+          <div style="font-weight:700; line-height:1.3;">${escapeHtml(v.variation)}</div>
           <div class="var-moves-preview">${escapeHtml(v.ruPgn)}</div>
         </div>
         <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
           <span class="badge">${v.moves.length} х.</span>
-          ${isLearned ? '<span style="color:var(--green); font-weight:800;">✓</span>' : ''}
+          ${isLearned ? '<span style="color:var(--accent); font-weight:900;">★</span>' : ''}
         </div>
       `;
       el.addEventListener('click', () => {
@@ -2069,16 +2158,18 @@
   function selectVariation(v) {
     stopTimers();
     isSparring = false;
+    pendingBlunder = false;
     sparringMoves = [];
     selectedVar = v;
+    moveBadge = null;
 
     parsedSteps = [];
-    const temp = new Chess();
+    const tmp = new Chess();
     for (const san of v.moves) {
-      const beforeFen = temp.fen();
-      const mv = temp.move(san);
+      const beforeFen = tmp.fen();
+      const mv = tmp.move(san);
       if (!mv) break;
-      parsedSteps.push({ from: mv.from, to: mv.to, san: mv.san, color: mv.color, piece: mv.piece, captured: mv.captured, flags: mv.flags, beforeFen });
+      parsedSteps.push({ ...mv, beforeFen });
     }
 
     document.getElementById('ecoTag').textContent = v.eco;
@@ -2092,23 +2183,62 @@
     if (mode === 'study') {
       resetToStep(0);
       showStudyHintArrow();
-      setStatus('Нажимай «Вперёд», чтобы шаг за шагом разобрать вариацию', '');
-      updateExplanation(null);
+      const g = getOpeningGuide(selectedFamily);
+      setCoach({ name: `Тренер · ${v.ruFamilyName}`, text: g.essence });
     } else if (mode === 'practice') {
       startPracticeLine();
     }
   }
 
-  // ===== 10. BOARD RENDERING & EXPLANATION =====
-  function renderBoard() {
+  // ===== 12. BOARD RENDERING + SMOOTH PIECE SLIDE + QUALITY BADGES =====
+  function sqToGridPos(sq) {
+    const file = sq.charCodeAt(0) - 97;
+    const rank = parseInt(sq[1], 10) - 1;
+    const col = boardOrientation === 'w' ? file : 7 - file;
+    const row = boardOrientation === 'w' ? 7 - rank : rank;
+    return { col, row };
+  }
+
+  function animateSlide(fromSq, toSq, pieceCode) {
+    const wrap = document.getElementById('boardWrap');
+    wrap.querySelectorAll('.anim-piece').forEach(n => n.remove());
+
+    const p1 = sqToGridPos(fromSq);
+    const p2 = sqToGridPos(toSq);
+    const targetImg = wrap.querySelector(`.sq[data-sq="${toSq}"] .piece-img`);
+    if (targetImg) targetImg.classList.add('anim-hidden');
+
+    const el = document.createElement('div');
+    el.className = 'anim-piece';
+    el.style.left = '0';
+    el.style.top = '0';
+    el.style.transform = `translate(${p1.col * 100}%, ${p1.row * 100}%)`;
+    el.innerHTML = `<img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/${pieceCode}.svg" alt="">`;
+    wrap.appendChild(el);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.style.transform = `translate(${p2.col * 100}%, ${p2.row * 100}%)`;
+      });
+    });
+
+    const cleanup = () => {
+      el.remove();
+      if (targetImg) targetImg.classList.remove('anim-hidden');
+    };
+    el.addEventListener('transitionend', cleanup, { once: true });
+    setTimeout(cleanup, 210);
+  }
+
+  function renderBoard(slideMove = null) {
     const grid = document.getElementById('boardGrid');
     grid.innerHTML = '';
 
     const boardState = chess.board();
     const lastMove = chess.history({ verbose: true }).slice(-1)[0];
-    const legalTargets = selectedSquare
-      ? chess.moves({ square: selectedSquare, verbose: true }).map(m => m.to)
-      : [];
+    const legalTargets = selectedSquare ? chess.moves({ square: selectedSquare, verbose: true }).map(m => m.to) : [];
+    const planSquares = (showPlanOverlay && selectedFamily && mode !== 'quiz' && mode !== 'traps')
+      ? (getOpeningGuide(selectedFamily).planSquares || {}) : {};
 
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
@@ -2123,12 +2253,9 @@
         sqEl.className = 'sq ' + (isLight ? 'light' : 'dark');
         sqEl.dataset.sq = sqName;
 
-        if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) {
-          sqEl.classList.add('last-move');
-        }
-        if (selectedSquare === sqName) {
-          sqEl.classList.add('selected');
-        }
+        if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) sqEl.classList.add('last-move');
+        if (selectedSquare === sqName) sqEl.classList.add('selected');
+        if (planSquares[sqName]) sqEl.classList.add('plan-' + planSquares[sqName]);
 
         if (c === 0) {
           const rs = document.createElement('span');
@@ -2164,171 +2291,140 @@
           sqEl.appendChild(mark);
         }
 
+        if (moveBadge && moveBadge.sq === sqName) {
+          const b = document.createElement('span');
+          b.className = 'move-badge ' + moveBadge.type;
+          b.textContent = { book:'📖', best:'★', mistake:'✗', hint:'💡' }[moveBadge.type] || '★';
+          sqEl.appendChild(b);
+        }
+
         sqEl.addEventListener('click', () => handleSquareClick(sqName));
         grid.appendChild(sqEl);
       }
     }
 
-    renderArrow();
+    if (slideMove) {
+      const code = slideMove.color + slideMove.piece.toUpperCase();
+      animateSlide(slideMove.from, slideMove.to, code);
+    }
+
+    renderArrows();
     renderMovesNotation();
     updateContinueBanner();
 
     if (isSparring) {
-      document.getElementById('stepCounter').textContent = `Дебют +${sparringMoves.length}`;
+      document.getElementById('stepCounter').textContent = `Спарринг +${sparringMoves.length}`;
+    } else if (mode === 'traps') {
+      const t = TRAPS_DATA[currentTrapIdx];
+      document.getElementById('stepCounter').textContent = `Ловушка ${currentTrapIdx + 1}/${TRAPS_DATA.length}`;
     } else {
       document.getElementById('stepCounter').textContent = `${currentStep} / ${parsedSteps.length}`;
     }
   }
 
-  function sqToCoords(sq) {
-    const file = sq.charCodeAt(0) - 97;
-    const rank = parseInt(sq[1], 10) - 1;
-    const col = boardOrientation === 'w' ? file : 7 - file;
-    const row = boardOrientation === 'w' ? 7 - rank : rank;
-    return { x: col * 100 + 50, y: row * 100 + 50 };
-  }
-
-  function renderArrow() {
+  function renderArrows() {
     const svg = document.getElementById('arrowLayer');
     svg.querySelectorAll('line').forEach(l => l.remove());
-    if (!hintArrow) return;
+    const arrows = [];
+    if (showPlanOverlay && selectedFamily && mode !== 'quiz' && mode !== 'traps') {
+      const pa = getOpeningGuide(selectedFamily).planArrows || [];
+      arrows.push(...pa);
+    }
+    if (hintArrow) arrows.push(hintArrow);
 
-    const p1 = sqToCoords(hintArrow.from);
-    const p2 = sqToCoords(hintArrow.to);
-    const dx = p2.x - p1.x, dy = p2.y - p1.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
+    arrows.forEach(ar => {
+      const p1 = sqToGridPos(ar.from), p2 = sqToGridPos(ar.to);
+      const x1c = p1.col * 100 + 50, y1c = p1.row * 100 + 50;
+      const x2c = p2.col * 100 + 50, y2c = p2.row * 100 + 50;
+      const dx = x2c - x1c, dy = y2c - y1c;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
 
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', p1.x + ux * 16);
-    line.setAttribute('y1', p1.y + uy * 16);
-    line.setAttribute('x2', p2.x - ux * 22);
-    line.setAttribute('y2', p2.y - uy * 22);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1c + ux * 16);
+      line.setAttribute('y1', y1c + uy * 16);
+      line.setAttribute('x2', x2c - ux * 22);
+      line.setAttribute('y2', y2c - uy * 22);
 
-    const colorMap = {
-      green: ['rgba(34, 197, 94, 0.88)', 'url(#arrowhead-green)'],
-      blue: ['rgba(59, 130, 246, 0.88)', 'url(#arrowhead-blue)'],
-      amber: ['rgba(245, 158, 11, 0.88)', 'url(#arrowhead-amber)']
-    };
-    const [stroke, marker] = colorMap[hintArrow.color] || colorMap.blue;
-    line.setAttribute('stroke', stroke);
-    line.setAttribute('stroke-width', '15');
-    line.setAttribute('stroke-linecap', 'round');
-    line.setAttribute('marker-end', marker);
-    svg.appendChild(line);
+      const cmap = {
+        green: ['rgba(129, 182, 76, 0.88)', 'url(#arrowhead-green)'],
+        blue: ['rgba(74, 144, 226, 0.88)', 'url(#arrowhead-blue)'],
+        amber: ['rgba(230, 157, 42, 0.88)', 'url(#arrowhead-amber)'],
+        red: ['rgba(202, 52, 49, 0.88)', 'url(#arrowhead-red)']
+      };
+      const [stroke, marker] = cmap[ar.color] || cmap.green;
+      line.setAttribute('stroke', stroke);
+      line.setAttribute('stroke-width', '15');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('marker-end', marker);
+      svg.appendChild(line);
+    });
   }
 
   function renderMovesNotation() {
     const box = document.getElementById('movesBox');
     box.innerHTML = '';
-
     const combined = [...parsedSteps, ...sparringMoves];
     combined.forEach((st, idx) => {
       if (idx % 2 === 0) {
-        const num = document.createElement('span');
-        num.className = 'move-num';
-        num.textContent = `${idx / 2 + 1}.`;
-        box.appendChild(num);
+        const n = document.createElement('span');
+        n.className = 'move-num'; n.textContent = `${idx / 2 + 1}.`;
+        box.appendChild(n);
       }
-
       const isExtra = idx >= parsedSteps.length;
-      const hideInPractice = !isSparring && mode === 'practice' && idx >= currentStep;
+      const hide = !isSparring && mode === 'practice' && idx >= currentStep;
       const tok = document.createElement('span');
-      tok.className = 'move-token' +
-        (!isSparring && idx === currentStep - 1 ? ' active' : '') +
-        (isExtra ? ' sparring-move' : '') +
-        (hideInPractice ? ' hidden-move' : '');
+      tok.className = 'move-token' + (!isSparring && idx === currentStep - 1 ? ' active' : '') + (isExtra ? ' sparring-move' : '') + (hide ? ' hidden-move' : '');
       tok.textContent = toRuSan(st.san);
-
       if (!isSparring && mode === 'study' && !isExtra) {
         tok.addEventListener('click', () => {
           stopAutoplay();
           resetToStep(idx + 1);
           showStudyHintArrow();
-          updateExplanation(parsedSteps[idx], idx);
+          const s = parsedSteps[idx];
+          moveBadge = { sq: s.to, type: 'book' };
+          renderBoard();
+          setCoach({ name: `Тренер · ${Math.floor(idx / 2) + 1}${idx % 2 === 0 ? '.' : '...'} ${toRuSan(s.san)}`, text: explainMove(s.beforeFen, s, idx) });
         });
       }
       box.appendChild(tok);
     });
   }
 
-  function updateExplanation(stepObj, stepIdx = 0) {
-    const box = document.getElementById('explainBox');
-    if (mode === 'quiz') {
-      box.style.display = 'none';
-      return;
-    }
-    box.style.display = 'block';
-    const badge = document.getElementById('explainMoveBadge');
-    const title = document.getElementById('explainTitle');
-    const text = document.getElementById('explainText');
-
-    if (!stepObj) {
-      const g = selectedFamily ? getOpeningGuide(selectedFamily) : null;
-      title.textContent = '📖 Суть дебюта';
-      badge.textContent = '';
-      text.textContent = g ? g.essence : 'Выбери дебют и начни разбор ходов.';
-      return;
-    }
-
-    const moveNum = Math.floor(stepIdx / 2) + 1;
-    const prefix = stepIdx % 2 === 0 ? `${moveNum}. ` : `${moveNum}... `;
-    title.textContent = isSparring ? '⚔️ Комментарий к продолжению' : '💡 Зачем сделан этот ход';
-    badge.textContent = prefix + toRuSan(stepObj.san);
-    text.textContent = explainMove(stepObj.beforeFen, stepObj, stepIdx);
-  }
-
   function updateContinueBanner() {
-    const cta = document.getElementById('continueCta');
-    const atEnd = !isSparring && mode !== 'quiz' && parsedSteps.length > 0 && currentStep >= parsedSteps.length;
-    cta.classList.toggle('visible', atEnd);
+    const atEnd = !isSparring && (mode === 'study' || mode === 'practice') && parsedSteps.length > 0 && currentStep >= parsedSteps.length;
+    document.getElementById('continueCta').classList.toggle('visible', atEnd);
   }
 
-  function flashSquare(sqName, cls) {
-    const el = document.querySelector(`.sq[data-sq="${sqName}"]`);
+  function flashSquare(sq, cls) {
+    const el = document.querySelector(`.sq[data-sq="${sq}"]`);
     if (!el) return;
     el.classList.remove('flash-err', 'flash-ok');
     void el.offsetWidth;
     el.classList.add(cls);
   }
 
-  // ===== 11. STUDY MODE =====
-  function resetToStep(targetStep) {
+  // ===== 13. STUDY MODE =====
+  function resetToStep(target) {
     chess.reset();
-    const clamped = Math.max(0, Math.min(targetStep, parsedSteps.length));
-    for (let i = 0; i < clamped; i++) {
-      chess.move(parsedSteps[i].san);
-    }
+    const clamped = Math.max(0, Math.min(target, parsedSteps.length));
+    for (let i = 0; i < clamped; i++) chess.move(parsedSteps[i].san);
     currentStep = clamped;
     selectedSquare = null;
+    moveBadge = clamped > 0 ? { sq: parsedSteps[clamped - 1].to, type: 'book' } : null;
     renderBoard();
     if (clamped > 0) {
-      updateExplanation(parsedSteps[clamped - 1], clamped - 1);
-    } else {
-      updateExplanation(null);
+      const s = parsedSteps[clamped - 1];
+      setCoach({ name: `Тренер · Ход ${toRuSan(s.san)}`, text: explainMove(s.beforeFen, s, clamped - 1) });
+    } else if (selectedFamily) {
+      setCoach({ name: `Тренер · ${selectedFamily.ruName}`, text: getOpeningGuide(selectedFamily).essence });
     }
   }
 
   function showStudyHintArrow() {
-    if (!isSparring && mode === 'study' && currentStep < parsedSteps.length) {
-      hintArrow = { from: parsedSteps[currentStep].from, to: parsedSteps[currentStep].to, color: 'blue' };
-    } else {
-      hintArrow = null;
-    }
-    renderArrow();
-  }
-
-  function toggleAutoplay() {
-    if (autoplayTimer) { stopAutoplay(); return; }
-    if (currentStep >= parsedSteps.length) resetToStep(0);
-    document.getElementById('btnAutoplay').textContent = '⏸ Пауза';
-    autoplayTimer = setInterval(() => {
-      if (currentStep < parsedSteps.length) {
-        stepForwardStudy();
-      } else {
-        stopAutoplay();
-      }
-    }, 1100);
+    hintArrow = (!isSparring && mode === 'study' && currentStep < parsedSteps.length)
+      ? { from: parsedSteps[currentStep].from, to: parsedSteps[currentStep].to, color: 'green' } : null;
+    renderArrows();
   }
 
   function stepForwardStudy() {
@@ -2336,75 +2432,98 @@
     const st = parsedSteps[currentStep];
     chess.move(st.san);
     currentStep++;
-    playTone('move');
+    moveBadge = { sq: st.to, type: 'book' };
+    playTone(st.captured ? 'capture' : 'move');
     showStudyHintArrow();
-    renderBoard();
-    updateExplanation(st, currentStep - 1);
-    if (currentStep >= parsedSteps.length) {
-      setStatus('Линия дебюта изучена! Можешь нажать «Играть дальше» или перейти к практике.', 'ok');
-    }
+    renderBoard(st);
+    const num = Math.floor((currentStep - 1) / 2) + 1;
+    const pref = (currentStep - 1) % 2 === 0 ? `${num}. ` : `${num}... `;
+    setCoach({
+      name: `Тренер · 📖 ${pref}${toRuSan(st.san)}`,
+      text: explainMove(st.beforeFen, st, currentStep - 1),
+      tone: currentStep >= parsedSteps.length ? 'ok' : ''
+    });
   }
 
+  function toggleAutoplay() {
+    if (autoplayTimer) { stopAutoplay(); return; }
+    if (currentStep >= parsedSteps.length) resetToStep(0);
+    document.getElementById('btnAutoplay').textContent = '⏸ Пауза';
+    autoplayTimer = setInterval(() => {
+      if (currentStep < parsedSteps.length) stepForwardStudy();
+      else stopAutoplay();
+    }, 1150);
+  }
   function stopAutoplay() {
     if (autoplayTimer) { clearInterval(autoplayTimer); autoplayTimer = null; }
     document.getElementById('btnAutoplay').textContent = '▶ Авто';
   }
 
-  // ===== 12. PRACTICE MODE =====
+  // ===== 14. PRACTICE MODE =====
   function startPracticeLine() {
     stopTimers();
     isSparring = false;
+    pendingBlunder = false;
     sparringMoves = [];
     chess.reset();
     currentStep = 0;
     selectedSquare = null;
     hintArrow = null;
+    moveBadge = null;
     hadMistakeInLine = false;
     boardOrientation = playerColor;
     updateControlBars();
     renderBoard();
-    updateExplanation(null);
-    setStatus(`Твой ход (${playerColor === 'w' ? 'белые' : 'чёрные'}) — повтори линию!`, '');
+    setCoach({
+      name: `Тренер · Практика (${playerColor === 'w' ? 'белые' : 'чёрные'})`,
+      text: `Повтори вариацию «${selectedVar.variation}». Делай ходы по теории!`
+    });
     checkOpponentTurn();
   }
 
   function checkOpponentTurn() {
-    if (currentStep >= parsedSteps.length) {
-      completePracticeLine();
-      return;
-    }
+    if (currentStep >= parsedSteps.length) { completePracticeLine(); return; }
     const turnColor = currentStep % 2 === 0 ? 'w' : 'b';
     if (turnColor !== playerColor) {
-      setStatus('Ход соперника...', '');
       opponentTimer = setTimeout(() => {
         const mv = parsedSteps[currentStep];
         chess.move(mv.san);
         currentStep++;
-        playTone('move');
-        renderBoard();
-        updateExplanation(mv, currentStep - 1);
+        moveBadge = { sq: mv.to, type: 'book' };
+        playTone(mv.captured ? 'capture' : 'move');
+        renderBoard(mv);
         if (currentStep >= parsedSteps.length) {
           completePracticeLine();
         } else {
-          setStatus(`Твой ход (${playerColor === 'w' ? 'белые' : 'чёрные'})!`, '');
+          setCoach({
+            name: `Тренер · Соперник сыграл ${toRuSan(mv.san)}`,
+            text: explainMove(mv.beforeFen, mv, currentStep - 1) + ' Твой ответ?'
+          });
         }
-      }, 380);
-    } else {
-      setStatus(`Твой ход (${playerColor === 'w' ? 'белые' : 'чёрные'})!`, '');
+      }, 360);
     }
   }
 
   function completePracticeLine() {
     playTone('success');
     if (!hadMistakeInLine && selectedVar) {
+      if (!progress.learned[selectedVar.id]) bumpDailyGoal();
       progress.learned[selectedVar.id] = true;
       progress.streak = (progress.streak || 0) + 1;
       saveProgress();
       renderOpeningsList();
       renderVariationsList();
-      setStatus('Идеально! Вариация пройдена без ошибок ✓ Можешь поиграть дальше!', 'ok');
+      setCoach({
+        name: 'Тренер · ★ Блестяще!',
+        text: `Вариация пройдена без единой ошибки! Серия: ${progress.streak} 🔥. Можешь доиграть позицию против бота ниже или перейти к следующей линии.`,
+        tone: 'ok'
+      });
     } else {
-      setStatus('Линия пройдена! Повтори без ошибок или доиграй позицию дальше.', 'ok');
+      setCoach({
+        name: 'Тренер · Линия завершена',
+        text: 'Хорошая тренировка! Повтори вариацию без ошибок, чтобы засчитать её в шкалу мастерства.',
+        tone: 'ok'
+      });
     }
   }
 
@@ -2421,22 +2540,28 @@
     }
   }
 
-  // ===== 13. CONTINUE PLAYING (SPARRING MODE AFTER OPENING) =====
+  // ===== 15. SPARRING MODE (CONTINUE PLAYING WITH RATING BOTS + COACH BLUNDER RETRY) =====
   function startSparring() {
     stopTimers();
     isSparring = true;
+    pendingBlunder = false;
     sparringStartStep = parsedSteps.length;
     sparringMoves = [];
     hintArrow = null;
+    moveBadge = null;
     selectedSquare = null;
-
-    // Set player color to current board orientation (or practice color)
     sparringPlayerColor = mode === 'practice' ? playerColor : boardOrientation;
     boardOrientation = sparringPlayerColor;
 
+    const bot = BOTS[selectedBotElo];
     updateControlBars();
     renderBoard();
-    setStatus(`Свободная игра после дебюта за ${sparringPlayerColor === 'w' ? 'белых' : 'чёрных'}!`, 'play');
+    setCoach({
+      avatar: bot.avatar,
+      name: `${bot.name} · Спарринг`,
+      text: `Отлично, дебют позади! Продолжаем партию — играешь за ${sparringPlayerColor === 'w' ? 'белых' : 'чёрных'}.`,
+      tone: 'play'
+    });
 
     if (chess.turn() !== sparringPlayerColor && !chess.game_over()) {
       triggerBotReply();
@@ -2444,36 +2569,44 @@
   }
 
   function triggerBotReply() {
-    if (!isSparring || chess.game_over()) {
-      checkSparringGameOver();
-      return;
-    }
-    setStatus('Бот обдумывает ответ...', 'play');
+    if (!isSparring || pendingBlunder || chess.game_over()) { checkSparringGameOver(); return; }
+    const bot = BOTS[selectedBotElo];
     opponentTimer = setTimeout(() => {
       const beforeFen = chess.fen();
-      const best = findBestBotMove(beforeFen);
-      if (!best) { checkSparringGameOver(); return; }
-      const mv = chess.move({ from: best.from, to: best.to, promotion: 'q' });
+      const res = searchBestMove(beforeFen, bot.depth, bot.noise);
+      if (!res.move) { checkSparringGameOver(); return; }
+      const mv = chess.move({ from: res.move.from, to: res.move.to, promotion: 'q' });
       const stepObj = { ...mv, beforeFen };
       sparringMoves.push(stepObj);
-      playTone('move');
-      renderBoard();
-      updateExplanation(stepObj, sparringStartStep + sparringMoves.length - 1);
+      moveBadge = null;
+      playTone(mv.captured ? 'capture' : 'move');
+      renderBoard(mv);
       if (!checkSparringGameOver()) {
-        setStatus(`Твой ход! (+${sparringMoves.length} ходов после дебюта)`, 'play');
+        const line = bot.lines[Math.floor(Math.random() * bot.lines.length)];
+        setCoach({
+          avatar: bot.avatar,
+          name: `${bot.name} · Ход ${toRuSan(mv.san)}`,
+          text: `${line} (${explainMove(beforeFen, stepObj, sparringStartStep + sparringMoves.length - 1)})`,
+          tone: 'play'
+        });
       }
-    }, 260);
+    }, 280);
   }
 
   function checkSparringGameOver() {
     if (chess.in_checkmate()) {
-      const winner = chess.turn() === 'w' ? 'Чёрные' : 'Белые';
-      setStatus(`Мат! Победили ${winner}.`, 'ok');
-      playTone('success');
+      const won = chess.turn() !== sparringPlayerColor;
+      playTone(won ? 'success' : 'error');
+      setCoach({
+        avatar: won ? '🏆' : '🧑‍🏫',
+        name: won ? 'Победа!' : 'Мат',
+        text: won ? 'Шикарная партия! Ты отлично реализовал идеи дебюта и поставил мат.' : 'На этот раз бот оказался сильнее — нажми «Заново» и попробуй другой план!',
+        tone: won ? 'ok' : 'err'
+      });
       return true;
     }
     if (chess.in_draw() || chess.in_stalemate()) {
-      setStatus('Ничья! Отличная тренировка позиции.', 'ok');
+      setCoach({ name: 'Тренер · Ничья', text: 'Боевая ничья! Хорошая практика миттельшпиля.', tone: 'ok' });
       return true;
     }
     return false;
@@ -2482,71 +2615,228 @@
   function exitSparring(reselect = true) {
     stopTimers();
     isSparring = false;
+    pendingBlunder = false;
     sparringMoves = [];
     hintArrow = null;
+    moveBadge = null;
     updateControlBars();
-    if (reselect && selectedVar) {
-      selectVariation(selectedVar);
-    }
+    if (reselect && selectedVar) selectVariation(selectedVar);
   }
 
-  // ===== 14. SQUARE CLICK HANDLER (PRACTICE + SPARRING) =====
+  // ===== 16. TRAPS MODE ("НАКАЖИ ЗА ОШИБКУ") =====
+  function renderTrapsList() {
+    const listEl = document.getElementById('trapsList');
+    const solvedCount = TRAPS_DATA.filter(t => progress.trapsSolved[t.id]).length;
+    document.getElementById('trapsSolvedBadge').textContent = `${solvedCount} / ${TRAPS_DATA.length}`;
+
+    listEl.innerHTML = '';
+    TRAPS_DATA.forEach((t, idx) => {
+      const done = !!progress.trapsSolved[t.id];
+      const el = document.createElement('div');
+      el.className = 'var-item' + (idx === currentTrapIdx ? ' active' : '');
+      el.innerHTML = `
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:700;">${idx + 1}. ${escapeHtml(t.title)}</div>
+          <div class="var-moves-preview">${escapeHtml(t.opening)} · за ${t.color === 'w' ? 'белых' : 'чёрных'}</div>
+        </div>
+        <span class="badge ${done ? 'done' : ''}">${done ? '★ Решено' : '⚡'}</span>
+      `;
+      el.addEventListener('click', () => loadTrap(idx));
+      listEl.appendChild(el);
+    });
+  }
+
+  function loadTrap(idx) {
+    stopTimers();
+    currentTrapIdx = idx;
+    trapStep = 0;
+    trapSolvedNow = false;
+    selectedSquare = null;
+    hintArrow = null;
+    moveBadge = null;
+
+    const t = TRAPS_DATA[idx];
+    chess.reset();
+    t.setup.forEach(s => chess.move(s));
+    boardOrientation = t.color;
+
+    const lastSetup = chess.history({ verbose: true }).slice(-1)[0];
+    if (lastSetup) moveBadge = { sq: lastSetup.to, type: 'mistake' };
+
+    document.getElementById('mobileOpeningTitle').textContent = `⚡ ${t.title}`;
+    document.getElementById('mobileVarTitle').textContent = `${t.opening} (за ${t.color === 'w' ? 'белых' : 'чёрных'})`;
+
+    renderTrapsList();
+    renderBoard();
+    setCoach({
+      avatar: '⚡',
+      name: `Ловушка · ${t.opening}`,
+      text: t.intro
+    });
+  }
+
+  // ===== 17. SQUARE CLICK HANDLER (PRACTICE + SPARRING + TRAPS) =====
   function handleSquareClick(sqName) {
-    if (isSparring) {
-      if (chess.game_over() || chess.turn() !== sparringPlayerColor) return;
-      const piece = chess.get(sqName);
-      if (piece && piece.color === sparringPlayerColor) {
+    // --- A. TRAPS MODE ---
+    if (mode === 'traps') {
+      const t = TRAPS_DATA[currentTrapIdx];
+      if (trapSolvedNow || chess.turn() !== t.color) return;
+      const p = chess.get(sqName);
+      if (p && p.color === t.color) {
         selectedSquare = selectedSquare === sqName ? null : sqName;
         renderBoard();
         return;
       }
       if (!selectedSquare) return;
-
       const legal = chess.moves({ square: selectedSquare, verbose: true }).find(m => m.to === sqName);
       if (!legal) { selectedSquare = null; renderBoard(); return; }
 
-      const beforeFen = chess.fen();
-      const mv = chess.move({ from: selectedSquare, to: sqName, promotion: 'q' });
-      const stepObj = { ...mv, beforeFen };
-      sparringMoves.push(stepObj);
-      selectedSquare = null;
-      hintArrow = null;
-      playTone('move');
-      renderBoard();
-      updateExplanation(stepObj, sparringStartStep + sparringMoves.length - 1);
+      const expectedSan = t.solution[trapStep];
+      const test = new Chess(chess.fen());
+      const expMv = test.move(expectedSan);
 
-      if (!checkSparringGameOver()) {
-        triggerBotReply();
+      if (expMv && selectedSquare === expMv.from && sqName === expMv.to) {
+        const mv = chess.move(expectedSan);
+        trapStep++;
+        selectedSquare = null;
+        hintArrow = null;
+        moveBadge = { sq: mv.to, type: 'best' };
+        playTone(mv.captured ? 'capture' : 'move');
+        renderBoard(mv);
+        flashSquare(mv.to, 'flash-ok');
+
+        if (trapStep >= t.solution.length) {
+          trapSolvedNow = true;
+          if (!progress.trapsSolved[t.id]) bumpDailyGoal();
+          progress.trapsSolved[t.id] = true;
+          progress.streak = (progress.streak || 0) + 1;
+          saveProgress();
+          renderTrapsList();
+          playTone('success');
+          setCoach({ avatar: '🏆', name: 'Тренер · ★ Ловушка сработала!', text: t.success, tone: 'ok' });
+        } else {
+          setCoach({ name: 'Тренер · ★ Точно!', text: 'Отличный ход! Соперник отвечает...', tone: 'ok' });
+          opponentTimer = setTimeout(() => {
+            const replySan = t.solution[trapStep];
+            const replyMv = chess.move(replySan);
+            trapStep++;
+            moveBadge = null;
+            playTone(replyMv.captured ? 'capture' : 'move');
+            renderBoard(replyMv);
+            setCoach({ name: `Тренер · Продолжай атаку!`, text: `Соперник сыграл ${toRuSan(replyMv.san)}. Добивай!` });
+          }, 420);
+        }
+      } else {
+        playTone('error');
+        selectedSquare = null;
+        moveBadge = { sq: sqName, type: 'mistake' };
+        renderBoard();
+        flashSquare(sqName, 'flash-err');
+        setCoach({ name: 'Тренер · ✗ Мимо', text: 'Не то! Поищи самый жёсткий тактический удар (шах, взятие или связку) или нажми «Подсказка».', tone: 'err' });
       }
       return;
     }
 
-    // Practice mode click
-    if (mode !== 'practice') return;
-    if (currentStep >= parsedSteps.length) return;
-    if (chess.turn() !== playerColor) return;
+    // --- B. SPARRING MODE (CONTINUE PLAYING) ---
+    if (isSparring) {
+      if (pendingBlunder || chess.game_over() || chess.turn() !== sparringPlayerColor) return;
+      const p = chess.get(sqName);
+      if (p && p.color === sparringPlayerColor) {
+        selectedSquare = selectedSquare === sqName ? null : sqName;
+        renderBoard();
+        return;
+      }
+      if (!selectedSquare) return;
+      const legal = chess.moves({ square: selectedSquare, verbose: true }).find(m => m.to === sqName);
+      if (!legal) { selectedSquare = null; renderBoard(); return; }
 
-    const piece = chess.get(sqName);
-    if (piece && piece.color === playerColor) {
+      // Evaluate before & after to catch blunders like Chess.com Coach!
+      const beforeFen = chess.fen();
+      const sign = sparringPlayerColor === 'w' ? 1 : -1;
+      const bestBefore = searchBestMove(beforeFen, 1, 0).score * sign;
+
+      const mv = chess.move({ from: selectedSquare, to: sqName, promotion: 'q' });
+      const afterFen = chess.fen();
+      const bestAfter = searchBestMove(afterFen, 1, 0).score * sign;
+      const drop = bestBefore - bestAfter;
+
+      const stepObj = { ...mv, beforeFen };
+      sparringMoves.push(stepObj);
+      selectedSquare = null;
+      hintArrow = null;
+
+      if (!chess.game_over() && drop >= 230) {
+        // Blunder caught by Coach!
+        pendingBlunder = true;
+        moveBadge = { sq: mv.to, type: 'mistake' };
+        playTone('error');
+        renderBoard(mv);
+        flashSquare(mv.to, 'flash-err');
+        setCoach({
+          avatar: '🧑‍🏫',
+          name: 'Тренер · ✗ Стоп, опасный ход!',
+          text: `Ход ${toRuSan(mv.san)} резко ухудшает позицию (возможна потеря фигуры или сильный удар соперника). Хочешь переиграть?`,
+          tone: 'err',
+          actions: [
+            {
+              label: '↩ Переиграть ход',
+              cls: 'primary',
+              onClick: () => {
+                chess.undo();
+                sparringMoves.pop();
+                pendingBlunder = false;
+                moveBadge = null;
+                renderBoard();
+                setCoach({ name: 'Тренер · Отлично!', text: 'Попробуй найти более надёжный ход или нажми «Совет тренера».', tone: 'play' });
+              }
+            },
+            {
+              label: 'Играть так',
+              cls: '',
+              onClick: () => {
+                pendingBlunder = false;
+                triggerBotReply();
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      moveBadge = drop <= 25 ? { sq: mv.to, type: 'best' } : null;
+      playTone(mv.captured ? 'capture' : 'move');
+      renderBoard(mv);
+      if (!checkSparringGameOver()) triggerBotReply();
+      return;
+    }
+
+    // --- C. PRACTICE MODE ---
+    if (mode !== 'practice' || currentStep >= parsedSteps.length || chess.turn() !== playerColor) return;
+    const p = chess.get(sqName);
+    if (p && p.color === playerColor) {
       selectedSquare = selectedSquare === sqName ? null : sqName;
       renderBoard();
       return;
     }
     if (!selectedSquare) return;
-
     const legal = chess.moves({ square: selectedSquare, verbose: true }).find(m => m.to === sqName);
     if (!legal) { selectedSquare = null; renderBoard(); return; }
 
-    const expected = parsedSteps[currentStep];
-    if (selectedSquare === expected.from && sqName === expected.to) {
-      chess.move(expected.san);
+    const exp = parsedSteps[currentStep];
+    if (selectedSquare === exp.from && sqName === exp.to) {
+      chess.move(exp.san);
       currentStep++;
       selectedSquare = null;
       hintArrow = null;
-      playTone('move');
-      renderBoard();
-      flashSquare(sqName, 'flash-ok');
-      updateExplanation(expected, currentStep - 1);
+      moveBadge = { sq: exp.to, type: 'best' };
+      playTone(exp.captured ? 'capture' : 'move');
+      renderBoard(exp);
+      flashSquare(exp.to, 'flash-ok');
+      setCoach({
+        name: `Тренер · ★ Отлично! (${toRuSan(exp.san)})`,
+        text: explainMove(exp.beforeFen, exp, currentStep - 1),
+        tone: 'ok'
+      });
       checkOpponentTurn();
     } else {
       hadMistakeInLine = true;
@@ -2554,18 +2844,24 @@
       saveProgress();
       playTone('error');
       selectedSquare = null;
+      moveBadge = { sq: sqName, type: 'mistake' };
       renderBoard();
       flashSquare(sqName, 'flash-err');
-      setStatus('Не по теории! Попробуй другой ход или нажми «Подсказка».', 'err');
+      setCoach({
+        name: 'Тренер · ✗ Не по теории',
+        text: 'В этой вариации играется другой ход. Попробуй снова или нажми «Подсказка».',
+        tone: 'err'
+      });
     }
   }
 
-  // ===== 15. QUIZ MODE =====
+  // ===== 18. QUIZ MODE =====
   function startQuizQuestion() {
     stopTimers();
     isSparring = false;
     quizAnswered = false;
     hintArrow = null;
+    moveBadge = null;
     boardOrientation = 'w';
 
     const richPool = allFamilies.filter(f => f.variations.length >= 20);
@@ -2578,7 +2874,6 @@
 
     quizTarget = { fam: correctFam, variation: pickedVar };
     selectedVar = pickedVar;
-
     parsedSteps = [];
     const tmp = new Chess();
     for (const san of pickedVar.moves) {
@@ -2589,19 +2884,18 @@
     }
 
     const options = shuffled.sort(() => Math.random() - 0.5);
-    const optionsEl = document.getElementById('quizOptions');
-    optionsEl.innerHTML = '';
-
+    const optEl = document.getElementById('quizOptions');
+    optEl.innerHTML = '';
     options.forEach(fam => {
       const btn = document.createElement('button');
       btn.className = 'quiz-option';
       btn.innerHTML = `<strong>${escapeHtml(fam.ruName)}</strong>`;
       btn.addEventListener('click', () => handleQuizAnswer(btn, fam));
-      optionsEl.appendChild(btn);
+      optEl.appendChild(btn);
     });
 
     document.getElementById('quizHintMoves').textContent = `Ходы: ${pickedVar.ruPgn}`;
-    setStatus('Смотри на доску и выбери название дебюта!', '');
+    setCoach({ name: 'Тренер · Викторина', text: 'Смотри на ходы на доске и угадай название дебюта!' });
     animateQuizMoves();
   }
 
@@ -2610,48 +2904,47 @@
     chess.reset();
     currentStep = 0;
     renderBoard();
-
     quizTimer = setInterval(() => {
       if (currentStep < parsedSteps.length) {
-        chess.move(parsedSteps[currentStep].san);
+        const mv = parsedSteps[currentStep];
+        chess.move(mv.san);
         currentStep++;
-        playTone('move');
-        renderBoard();
+        playTone(mv.captured ? 'capture' : 'move');
+        renderBoard(mv);
       } else {
         clearInterval(quizTimer); quizTimer = null;
       }
-    }, 450);
+    }, 440);
   }
 
-  function handleQuizAnswer(btn, chosenFam) {
+  function handleQuizAnswer(btn, chosen) {
     if (quizAnswered) return;
     quizAnswered = true;
     const allBtns = document.querySelectorAll('.quiz-option');
     allBtns.forEach(b => b.disabled = true);
 
-    if (chosenFam.name === quizTarget.fam.name) {
+    if (chosen.name === quizTarget.fam.name) {
       btn.classList.add('correct');
       progress.streak = (progress.streak || 0) + 1;
       saveProgress();
       playTone('success');
-      setStatus(`Верно! Это ${quizTarget.fam.ruName} (${quizTarget.variation.variation})`, 'ok');
+      setCoach({ name: 'Тренер · ★ Верно!', text: `Это ${quizTarget.fam.ruName} (${quizTarget.variation.variation}).`, tone: 'ok' });
     } else {
       btn.classList.add('wrong');
       progress.streak = 0;
       saveProgress();
       playTone('error');
-      allBtns.forEach(b => {
-        if (b.textContent === quizTarget.fam.ruName) b.classList.add('correct');
-      });
-      setStatus(`Неверно. Правильный ответ: ${quizTarget.fam.ruName}`, 'err');
+      allBtns.forEach(b => { if (b.textContent === quizTarget.fam.ruName) b.classList.add('correct'); });
+      setCoach({ name: 'Тренер · ✗ Неверно', text: `Правильный ответ: ${quizTarget.fam.ruName}.`, tone: 'err' });
     }
   }
 
-  // ===== 16. UI STATE & DRAWER =====
+  // ===== 19. MODE & UI HELPERS =====
   function updateControlBars() {
     document.getElementById('studyControls').style.display = (!isSparring && mode === 'study') ? 'flex' : 'none';
     document.getElementById('practiceControls').style.display = (!isSparring && mode === 'practice') ? 'flex' : 'none';
     document.getElementById('sparringControls').style.display = isSparring ? 'flex' : 'none';
+    document.getElementById('trapsControls').style.display = (!isSparring && mode === 'traps') ? 'flex' : 'none';
     document.getElementById('quizControls').style.display = (!isSparring && mode === 'quiz') ? 'flex' : 'none';
     document.getElementById('practiceMixRow').style.display = mode === 'practice' ? 'flex' : 'none';
   }
@@ -2659,24 +2952,21 @@
   function setMode(newMode) {
     stopTimers();
     isSparring = false;
+    pendingBlunder = false;
     sparringMoves = [];
     mode = newMode;
     hintArrow = null;
+    moveBadge = null;
 
-    document.querySelectorAll('.mode-tab').forEach(t => {
-      t.classList.toggle('active', t.dataset.mode === newMode);
-    });
-
-    document.getElementById('normalRightArea').style.display = newMode === 'quiz' ? 'none' : 'flex';
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === newMode));
+    document.getElementById('normalRightArea').style.display = (newMode === 'study' || newMode === 'practice') ? 'flex' : 'none';
     document.getElementById('quizPanel').classList.toggle('visible', newMode === 'quiz');
-    document.getElementById('explainBox').style.display = newMode === 'quiz' ? 'none' : 'block';
+    document.getElementById('trapsPanel').classList.toggle('visible', newMode === 'traps');
     updateControlBars();
 
-    if (newMode === 'quiz') {
-      startQuizQuestion();
-    } else if (selectedVar) {
-      selectVariation(selectedVar);
-    }
+    if (newMode === 'quiz') startQuizQuestion();
+    else if (newMode === 'traps') loadTrap(currentTrapIdx);
+    else if (selectedVar) selectVariation(selectedVar);
   }
 
   function openDrawer() { document.getElementById('catalogSidebar').classList.add('drawer-open'); }
@@ -2688,24 +2978,16 @@
     if (quizTimer) { clearInterval(quizTimer); quizTimer = null; }
   }
 
-  function setStatus(text, type) {
-    const banner = document.getElementById('statusBanner');
-    banner.className = 'status-banner' + (type ? ' ' + type : '');
-    document.getElementById('statusText').textContent = text;
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-  }
-
-  // ===== 17. EVENT LISTENERS =====
+  // ===== 20. EVENT LISTENERS =====
   document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
   document.getElementById('btnOpenDrawerCard').addEventListener('click', openDrawer);
   document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
 
-  document.querySelectorAll('.mode-tab').forEach(btn => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
-  });
+  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
   document.querySelectorAll('.sub-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -2716,31 +2998,33 @@
     });
   });
 
-  document.getElementById('searchInput').addEventListener('input', e => {
-    searchQuery = e.target.value;
-    renderOpeningsList();
-  });
+  document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderOpeningsList(); });
+  document.getElementById('varSearchInput').addEventListener('input', e => { varSearchQuery = e.target.value; renderVariationsList(); });
 
-  document.getElementById('varSearchInput').addEventListener('input', e => {
-    varSearchQuery = e.target.value;
-    renderVariationsList();
-  });
-
-  document.querySelectorAll('#scopeFilters .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('#scopeFilters .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      scopeFilter = chip.dataset.scope;
+  document.querySelectorAll('#scopeFilters .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#scopeFilters .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      scopeFilter = c.dataset.scope;
       renderOpeningsList();
     });
   });
 
-  document.querySelectorAll('#moveFilters .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('#moveFilters .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      firstMoveFilter = chip.dataset.first;
+  document.querySelectorAll('#moveFilters .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#moveFilters .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      firstMoveFilter = c.dataset.first;
       renderOpeningsList();
+    });
+  });
+
+  // Bot Rating Picker
+  document.querySelectorAll('#botPickerRow .bot-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#botPickerRow .bot-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      selectedBotElo = card.dataset.bot;
     });
   });
 
@@ -2750,10 +3034,12 @@
   document.getElementById('btnNext').addEventListener('click', () => { stopAutoplay(); stepForwardStudy(); });
   document.getElementById('btnEnd').addEventListener('click', () => { stopAutoplay(); resetToStep(parsedSteps.length); showStudyHintArrow(); });
   document.getElementById('btnAutoplay').addEventListener('click', toggleAutoplay);
-  document.getElementById('btnFlipStudy').addEventListener('click', () => {
-    boardOrientation = boardOrientation === 'w' ? 'b' : 'w';
+  document.getElementById('btnPlanOverlay').addEventListener('click', e => {
+    showPlanOverlay = !showPlanOverlay;
+    e.currentTarget.classList.toggle('active', showPlanOverlay);
     renderBoard();
   });
+  document.getElementById('btnFlipStudy').addEventListener('click', () => { boardOrientation = boardOrientation === 'w' ? 'b' : 'w'; renderBoard(); });
   document.getElementById('btnGoPractice').addEventListener('click', () => setMode('practice'));
 
   // Practice controls
@@ -2771,8 +3057,9 @@
   });
   document.getElementById('btnHint').addEventListener('click', () => {
     if (mode === 'practice' && currentStep < parsedSteps.length) {
-      hintArrow = { from: parsedSteps[currentStep].from, to: parsedSteps[currentStep].to, color: 'green' };
-      renderArrow();
+      hintArrow = { from: parsedSteps[currentStep].from, to: parsedSteps[currentStep].to, color: 'blue' };
+      moveBadge = { sq: parsedSteps[currentStep].from, type: 'hint' };
+      renderBoard();
     }
   });
   document.getElementById('btnRetry').addEventListener('click', startPracticeLine);
@@ -2788,49 +3075,59 @@
     document.getElementById('btnScopeSingle').classList.remove('active');
   });
 
-  // Sparring (Continue playing) controls
+  // Sparring controls
   document.getElementById('btnStartSparring').addEventListener('click', startSparring);
   document.getElementById('btnSparHint').addEventListener('click', () => {
     if (!isSparring || chess.game_over()) return;
-    const best = findBestBotMove(chess.fen());
-    if (best) {
-      hintArrow = { from: best.from, to: best.to, color: 'amber' };
-      renderArrow();
+    const res = searchBestMove(chess.fen(), 2, 0);
+    if (res.move) {
+      hintArrow = { from: res.move.from, to: res.move.to, color: 'blue' };
+      moveBadge = { sq: res.move.to, type: 'hint' };
+      renderBoard();
+      setCoach({ name: 'Тренер · 💡 Совет', text: `Попробуй ход ${toRuSan(res.move.san)} — он усиливает твою позицию.`, tone: 'play' });
     }
   });
   document.getElementById('btnSparUndo').addEventListener('click', () => {
     if (!isSparring || !sparringMoves.length) return;
     stopTimers();
-    // Undo bot move + player move so it's player's turn again
-    const undoCount = chess.turn() === sparringPlayerColor && sparringMoves.length >= 2 ? 2 : 1;
-    for (let i = 0; i < undoCount && sparringMoves.length > 0; i++) {
-      chess.undo();
-      sparringMoves.pop();
-    }
-    hintArrow = null;
-    selectedSquare = null;
+    pendingBlunder = false;
+    const cnt = chess.turn() === sparringPlayerColor && sparringMoves.length >= 2 ? 2 : 1;
+    for (let i = 0; i < cnt && sparringMoves.length > 0; i++) { chess.undo(); sparringMoves.pop(); }
+    hintArrow = null; moveBadge = null; selectedSquare = null;
     renderBoard();
-    setStatus(`Ход отменён. Твой ход!`, 'play');
+    setCoach({ name: 'Тренер', text: 'Ход отменён — попробуй другой вариант!', tone: 'play' });
   });
-  document.getElementById('btnSparFlip').addEventListener('click', () => {
-    boardOrientation = boardOrientation === 'w' ? 'b' : 'w';
-    renderBoard();
-  });
-  document.getElementById('btnSparRestart').addEventListener('click', () => {
-    stopTimers();
-    resetToStep(parsedSteps.length);
-    startSparring();
-  });
+  document.getElementById('btnSparFlip').addEventListener('click', () => { boardOrientation = boardOrientation === 'w' ? 'b' : 'w'; renderBoard(); });
+  document.getElementById('btnSparRestart').addEventListener('click', () => { stopTimers(); resetToStep(parsedSteps.length); startSparring(); });
   document.getElementById('btnSparExit').addEventListener('click', () => exitSparring(true));
+
+  // Traps controls
+  document.getElementById('btnTrapHint').addEventListener('click', () => {
+    const t = TRAPS_DATA[currentTrapIdx];
+    if (trapSolvedNow || trapStep >= t.solution.length) return;
+    const tmp = new Chess(chess.fen());
+    const mv = tmp.move(t.solution[trapStep]);
+    if (mv) {
+      hintArrow = { from: mv.from, to: mv.to, color: 'blue' };
+      moveBadge = { sq: mv.from, type: 'hint' };
+      renderBoard();
+    }
+  });
+  document.getElementById('btnTrapRetry').addEventListener('click', () => loadTrap(currentTrapIdx));
+  document.getElementById('btnTrapNext').addEventListener('click', () => loadTrap((currentTrapIdx + 1) % TRAPS_DATA.length));
 
   // Quiz controls
   document.getElementById('btnQuizReplay').addEventListener('click', animateQuizMoves);
   document.getElementById('btnQuizNext').addEventListener('click', startQuizQuestion);
 
-  // Sound toggle
+  // Theme & Sound
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const idx = (THEMES.indexOf(progress.theme || 'green') + 1) % THEMES.length;
+    applyTheme(THEMES[idx]);
+  });
   document.getElementById('btnSound').addEventListener('click', e => {
     soundEnabled = !soundEnabled;
-    e.target.textContent = soundEnabled ? '🔊' : '🔇';
+    e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
   });
 
   // Keyboard arrows on PC
@@ -2841,6 +3138,7 @@
   });
 
   // Init
+  applyTheme(progress.theme || 'green');
   saveProgress();
   renderBoard();
   loadDatabase();
