@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpeningBoss — Тренажер шахматных дебютов</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <style>
+    :root {
+      --bg: #121418;
+      --panel: #1b1f26;
+      --panel-hover: #252b35;
+      --border: #2c3340;
+      --text: #e8ecf2;
+      --muted: #9aa4b2;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --sq-light: #e8d8c0;
+      --sq-dark: #a67c52;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo span { color: var(--accent); }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.15s;
+    }
+    .mode-tab:hover { color: var(--text); }
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stat-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .stat-pill strong { color: var(--text); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(320px, 560px) 320px;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Left Panel: Openings Catalog */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 102px);
+      min-height: 540px;
+    }
+
+    .sidebar-header {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .openings-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 6px;
+    }
+
+    .opening-item {
+      padding: 10px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+      transition: 0.12s;
+    }
+    .opening-item:hover { background: var(--panel-hover); }
+    .opening-item.active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .opening-title-ru {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .opening-title-en {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    /* Center: Board Area */
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .status-banner {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .status-banner.ok { border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
+    .status-banner.err { border-color: var(--red); background: rgba(239, 68, 68, 0.12); }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      user-select: none;
+      touch-action: none;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sq.light { background: var(--sq-light); }
+    .sq.dark { background: var(--sq-dark); }
+    .sq.selected { box-shadow: inset 0 0 0 4px rgba(59, 130, 246, 0.9); }
+    .sq.last-move { background-image: linear-gradient(rgba(234, 179, 8, 0.42), rgba(234, 179, 8, 0.42)); }
+    .sq.flash-err { animation: flashRed 0.45s ease; }
+    .sq.flash-ok { animation: flashGreen 0.45s ease; }
+
+    @keyframes flashRed {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239,68,68,0); }
+      40% { box-shadow: inset 0 0 0 100px rgba(239,68,68,0.65); }
+    }
+    @keyframes flashGreen {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(34,197,94,0); }
+      40% { box-shadow: inset 0 0 0 100px rgba(34,197,94,0.45); }
+    }
+
+    .sq-dot {
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.24);
+      pointer-events: none;
+    }
+    .sq-ring {
+      position: absolute;
+      inset: 6%;
+      border: 4px solid rgba(0, 0, 0, 0.24);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .coord-rank {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .coord-file {
+      position: absolute;
+      bottom: 1px;
+      right: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .sq.light .coord-rank, .sq.light .coord-file { color: #7a5738; }
+    .sq.dark .coord-rank, .sq.dark .coord-file { color: #f0e2cc; }
+
+    .piece-img {
+      width: 86%;
+      height: 86%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.28));
+    }
+    .piece-fallback {
+      font-size: clamp(26px, 5vw, 48px);
+      line-height: 1;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .piece-fallback.w { color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+    .piece-fallback.b { color: #111; text-shadow: 0 1px 1px rgba(255,255,255,0.5); }
+
+    .arrow-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .controls-bar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--panel-hover); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.success { background: var(--green); border-color: var(--green); color: #052e16; }
+    .btn.active { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.16); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Right Panel: Variations & Moves */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: calc(100vh - 102px);
+      min-height: 540px;
+    }
+
+    .info-box {
+      padding: 14px;
+    }
+    .eco-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+    }
+    .current-opening-name {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .current-var-name {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .moves-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      max-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .move-token {
+      padding: 1px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .move-token:hover { background: var(--panel-hover); }
+    .move-token.active { background: var(--accent); color: #fff; font-weight: 700; }
+    .move-token.hidden-move { color: transparent; background: #262c36; user-select: none; }
+    .move-num { color: var(--muted); margin-right: 2px; }
+
+    .variations-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+    }
+    .variations-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .variations-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 6px;
+    }
+    .var-item {
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      border: 1px solid transparent;
+    }
+    .var-item:hover { background: var(--panel-hover); }
+    .var-item.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .var-moves-preview {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .check-mark {
+      color: var(--green);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Quiz Box */
+    .quiz-panel {
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quiz-panel.visible { display: flex; }
+    .quiz-option {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.15s;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-hover); }
+    .quiz-option.correct { border-color: var(--green); background: rgba(34, 197, 94, 0.2); }
+    .quiz-option.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.2); }
+
+    .practice-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .loading-box {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+        max-width: 640px;
+      }
+      .sidebar, .right-panel {
+        height: auto;
+        min-height: auto;
+      }
+      .openings-list { max-height: 280px; }
+      .variations-list { max-height: 260px; }
+      .board-column { order: -1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">♟️ Opening<span>Boss</span></div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="study">Изучение</button>
+    <button class="mode-tab" data-mode="practice">Практика</button>
+    <button class="mode-tab" data-mode="quiz">Угадай название</button>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">Выучено: <strong id="statLearned">0</strong></div>
+    <div class="stat-pill">Серия: <strong id="statStreak">0</strong> 🔥</div>
+    <button class="btn" id="btnSound" title="Звук">🔊</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT: Openings Catalog -->
+  <section class="card sidebar">
+    <div class="sidebar-header">
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск: Каро-Канн, Sicilian, London..." />
+      <div class="filter-row" id="scopeFilters">
+        <button class="chip active" data-scope="top100">Топ-100</button>
+        <button class="chip" data-scope="all">Все дебюты</button>
+      </div>
+      <div class="filter-row" id="moveFilters">
+        <button class="chip active" data-first="all">Все ходы</button>
+        <button class="chip" data-first="e4">1. e4</button>
+        <button class="chip" data-first="d4">1. d4</button>
+        <button class="chip" data-first="c4">1. c4</button>
+        <button class="chip" data-first="Nf3">1. Nf3</button>
+        <button class="chip" data-first="other">Другие</button>
+      </div>
+    </div>
+    <div class="openings-list" id="openingsList">
+      <div class="loading-box">Загружаю базу дебютов Lichess (3500+ линий)...</div>
+    </div>
+  </section>
+
+  <!-- CENTER: Chessboard -->
+  <section class="board-column">
+    <div class="status-banner" id="statusBanner">
+      <span id="statusText">Выбери дебют и нажми «Вперёд», чтобы изучать ходы</span>
+      <span id="stepCounter" style="color: var(--muted); font-weight: 700;">0 / 0</span>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-grid" id="boardGrid"></div>
+      <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800">
+        <defs>
+          <marker id="arrowhead-green" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
+            <polygon points="0 0, 4 2, 0 4" fill="rgba(34, 197, 94, 0.88)" />
+          </marker>
+          <marker id="arrowhead-blue" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
+            <polygon points="0 0, 4 2, 0 4" fill="rgba(59, 130, 246, 0.88)" />
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- Study controls -->
+    <div class="controls-bar" id="studyControls">
+      <button class="btn" id="btnStart">⏮</button>
+      <button class="btn" id="btnPrev">◀ Назад</button>
+      <button class="btn primary" id="btnNext">Вперёд ▶</button>
+      <button class="btn" id="btnEnd">⏭</button>
+      <button class="btn" id="btnAutoplay">▶ Авто</button>
+      <button class="btn" id="btnFlipStudy">⇅ Перевернуть</button>
+      <button class="btn success" id="btnGoPractice">🎯 Тренировать</button>
+    </div>
+
+    <!-- Practice controls -->
+    <div class="controls-bar" id="practiceControls" style="display:none;">
+      <button class="btn active" id="btnColorW">♔ За белых</button>
+      <button class="btn" id="btnColorB">♚ За черных</button>
+      <button class="btn" id="btnHint">💡 Подсказка</button>
+      <button class="btn" id="btnRetry">↺ Заново</button>
+      <button class="btn primary" id="btnNextVar">Следующая вариация ➔</button>
+    </div>
+
+    <!-- Quiz controls -->
+    <div class="controls-bar" id="quizControls" style="display:none;">
+      <button class="btn" id="btnQuizReplay">↺ Повторить ходы</button>
+      <button class="btn primary" id="btnQuizNext">Следующий вопрос ➔</button>
+    </div>
+  </section>
+
+  <!-- RIGHT: Info, Moves & Variations -->
+  <section class="right-panel">
+    <div class="card info-box" id="infoCard">
+      <div class="eco-tag" id="ecoTag">ECO</div>
+      <div class="current-opening-name" id="curOpeningName">—</div>
+      <div class="current-var-name" id="curVarName">—</div>
+      <div class="moves-box" id="movesBox"></div>
+      <div class="practice-options" id="practiceExtra" style="display:none;">
+        <button class="chip active" id="btnScopeSingle">Только эта вариация</button>
+        <button class="chip" id="btnScopeMix">Микс всех вариаций дебюта</button>
+      </div>
+    </div>
+
+    <!-- Quiz panel -->
+    <div class="card quiz-panel" id="quizPanel">
+      <div style="font-weight:700; font-size:15px;">Какой это дебют?</div>
+      <div style="font-size:12px; color:var(--muted);" id="quizHintMoves">Смотри на доску...</div>
+      <div id="quizOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <!-- Variations list -->
+    <div class="card variations-card" id="variationsCard">
+      <div class="variations-header">
+        <span>Вариации дебюта</span>
+        <span id="varCountBadge" class="badge">0</span>
+      </div>
+      <div class="variations-list" id="variationsList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ===== 1. RUSSIAN NAMES DICTIONARY FOR POPULAR OPENINGS =====
+  const RU_NAMES = {
+    "Sicilian Defense": "Сицилианская защита",
+    "French Defense": "Французская защита",
+    "Ruy Lopez": "Испанская партия",
+    "Italian Game": "Итальянская партия",
+    "Caro-Kann Defense": "Защита Каро-Канн",
+    "Queen's Gambit Declined": "Отказанный ферзевый гамбит",
+    "Queen's Gambit Accepted": "Принятый ферзевый гамбит",
+    "Slav Defense": "Славянская защита",
+    "Semi-Slav Defense": "Полуславянская защита",
+    "King's Indian Defense": "Староиндийская защита",
+    "English Opening": "Английское начало",
+    "Queen's Pawn Game": "Дебют ферзевой пешки",
+    "Scotch Game": "Шотландская партия",
+    "King's Gambit": "Королевский гамбит",
+    "King's Gambit Accepted": "Принятый королевский гамбит",
+    "King's Gambit Declined": "Отказанный королевский гамбит",
+    "Scandinavian Defense": "Скандинавская защита",
+    "Russian Game": "Русская партия (Защита Петрова)",
+    "Petrov's Defense": "Русская партия (Защита Петрова)",
+    "Philidor Defense": "Защита Филидора",
+    "Nimzo-Indian Defense": "Защита Нимцовича",
+    "Grünfeld Defense": "Защита Грюнфельда",
+    "Benoni Defense": "Защита Бенони",
+    "Benko Gambit": "Волжский гамбит (Бенко)",
+    "Dutch Defense": "Голландская защита",
+    "Catalan Opening": "Каталонское начало",
+    "Réti Opening": "Дебют Рети",
+    "Vienna Game": "Венская партия",
+    "Vienna Gambit": "Венский гамбит",
+    "Four Knights Game": "Дебют четырёх коней",
+    "Three Knights Opening": "Дебют трёх коней",
+    "Bishop's Opening": "Дебют слона",
+    "Ponziani Opening": "Дебют Понциани",
+    "Alekhine Defense": "Защита Алехина",
+    "Pirc Defense": "Защита Пирца-Уфимцева",
+    "Modern Defense": "Современная защита",
+    "Owen Defense": "Защита Оуэна",
+    "Nimzowitsch Defense": "Дебют Нимцовича (1...Nc6)",
+    "Queen's Indian Defense": "Новоиндийская защита",
+    "Bogo-Indian Defense": "Защита Боголюбова",
+    "Old Indian Defense": "Староиндийское начало",
+    "Indian Defense": "Индийская защита",
+    "Trompowsky Attack": "Атака Тромповского",
+    "Torre Attack": "Атака Торре",
+    "London System": "Лондонская система",
+    "Colle System": "Система Колле",
+    "Budapest Defense": "Будапештский гамбит",
+    "Budapest Gambit": "Будапештский гамбит",
+    "Bird Opening": "Дебют Берда",
+    "Nimzo-Larsen Attack": "Дебют Ларсена",
+    "King's Indian Attack": "Староиндийская атака",
+    "Polish Opening": "Дебют Сокольского (Польский)",
+    "Center Game": "Центральный дебют",
+    "Danish Gambit": "Северный гамбит",
+    "Danish Gambit Accepted": "Принятый северный гамбит",
+    "Blackmar-Diemer Gambit": "Гамбит Блэкмара-Димера",
+    "Englund Gambit": "Гамбит Энглунда",
+    "Evans Gambit": "Гамбит Эванса",
+    "Two Knights Defense": "Защита двух коней",
+    "Giuoco Piano": "Тишайшая игра",
+    "Hungarian Defense": "Венгерская защита",
+    "Latvian Gambit": "Латышский гамбит",
+    "Elephant Gambit": "Гамбит слона",
+    "Chigorin Defense": "Защита Чигорина",
+    "Albin Countergambit": "Контргамбит Альбина",
+    "Tarrasch Defense": "Защита Тарраша",
+    "Blumenfeld Countergambit": "Контргамбит Блюменфельда",
+    "Zukertort Opening": "Дебют Цукерторта",
+    "Horwitz Defense": "Защита Хорвица",
+    "Grob Opening": "Атака Гроба",
+    "Van Geet Opening": "Дебют Дунста (1. Nc3)",
+    "Mieses Opening": "Дебют Мизеса",
+    "Hungarian Opening": "Венгерское начало (1. g3)",
+    "Richter-Veresov Attack": "Дебют Вересова",
+    "Rapport-Jobava System": "Лондонская система Джобавы",
+    "Queen's Gambit": "Ферзевый гамбит",
+    "King's Knight Opening": "Дебют королевского коня",
+    "King's Pawn Game": "Дебют королевской пешки",
+    "Rapport-Jobava London System": "Система Джобавы-Лондона"
+  };
+
+  // Fallback offline database if user has no internet
+  const FALLBACK_LINES = [
+    ["C50", "Italian Game: Giuoco Piano", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5"],
+    ["C53", "Italian Game: Classical Variation", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+"],
+    ["C51", "Italian Game: Evans Gambit", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3"],
+    ["C55", "Italian Game: Two Knights Defense", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6"],
+    ["C57", "Italian Game: Fried Liver Attack", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7"],
+    ["B12", "Caro-Kann Defense: Advance Variation", "1. e4 c6 2. d4 d5 3. e5 Bf5"],
+    ["B12", "Caro-Kann Defense: Advance Variation, Short Variation", "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5"],
+    ["B12", "Caro-Kann Defense: Advance Variation, Tal Variation", "1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5"],
+    ["B13", "Caro-Kann Defense: Exchange Variation", "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3"],
+    ["B14", "Caro-Kann Defense: Panov Attack", "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3"],
+    ["B18", "Caro-Kann Defense: Classical Variation", "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6"],
+    ["C65", "Ruy Lopez: Berlin Defense", "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4"],
+    ["C78", "Ruy Lopez: Morphy Defense", "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O"],
+    ["C68", "Ruy Lopez: Exchange Variation", "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6"],
+    ["B90", "Sicilian Defense: Najdorf Variation", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"],
+    ["B70", "Sicilian Defense: Dragon Variation", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6"],
+    ["B22", "Sicilian Defense: Alapin Variation", "1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4"],
+    ["B23", "Sicilian Defense: Closed", "1. e4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7"],
+    ["C02", "French Defense: Advance Variation", "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3"],
+    ["C01", "French Defense: Exchange Variation", "1. e4 e6 2. d4 d5 3. exd5 exd5"],
+    ["C15", "French Defense: Winawer Variation", "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5"],
+    ["D00", "Queen's Pawn Game: London System", "1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2"],
+    ["D30", "Queen's Gambit Declined: Orthodox Defense", "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3"],
+    ["D10", "Slav Defense: Main Line", "1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4"],
+    ["E60", "King's Indian Defense: Classical Variation", "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5"]
+  ];
+
+  const PIECE_UNICODE = {
+    wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+    bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+  };
+
+  // ===== 2. APPLICATION STATE =====
+  let allFamilies = [];        // [{ name, ruName, firstMove, variations: [{id, eco, variation, moves, pgn}] }]
+  let top100Families = [];
+  let selectedFamily = null;
+  let selectedVar = null;
+
+  let mode = 'study';          // 'study' | 'practice' | 'quiz'
+  let scopeFilter = 'top100';  // 'top100' | 'all'
+  let firstMoveFilter = 'all';
+  let searchQuery = '';
+
+  let chess = new Chess();
+  let boardOrientation = 'w';
+  let playerColor = 'w';
+  let practiceMix = false;     // false = single variation, true = all variations of family
+
+  let currentStep = 0;         // current ply shown on board
+  let parsedSteps = [];        // [{ from, to, san }] for selectedVar
+  let selectedSquare = null;
+  let hintArrow = null;        // { from, to, color }
+  let autoplayTimer = null;
+  let opponentTimer = null;
+  let quizTimer = null;
+  let hadMistakeInLine = false;
+  let soundEnabled = true;
+
+  // Progress stored in localStorage
+  const STORAGE_KEY = 'openingboss_progress_v1';
+  let progress = loadProgress();
+
+  // Quiz state
+  let quizTarget = null;
+  let quizAnswered = false;
+
+  // ===== 3. AUDIO ENGINE (Web Audio API) =====
+  let audioCtx = null;
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'move') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.start(now); osc.stop(now + 0.07);
+      } else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.linearRampToValueAtTime(100, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      }
+    } catch (e) {}
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { learned: {}, streak: 0 };
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    updateStatsUI();
+  }
+
+  function updateStatsUI() {
+    document.getElementById('statLearned').textContent = Object.keys(progress.learned).length;
+    document.getElementById('statStreak').textContent = progress.streak || 0;
+  }
+
+  // ===== 4. LOAD LICHESS OPENINGS DATABASE =====
+  async function loadDatabase() {
+    const files = ['a', 'b', 'c', 'd', 'e'];
+    const baseUrl = 'https://raw.githubusercontent.com/lichess-org/chess-openings/master/';
+    let rawRows = [];
+
+    try {
+      const responses = await Promise.all(
+        files.map(f => fetch(`${baseUrl}${f}.tsv`).then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        }))
+      );
+      responses.forEach(text => {
+        const lines = text.split('\n');
+        for (let i = 1; i < lines.length; i++) {
+          const parts = lines[i].trim().split('\t');
+          if (parts.length >= 3) rawRows.push(parts);
+        }
+      });
+    } catch (err) {
+      console.warn('Не удалось загрузить базу с GitHub, использую встроенную базу:', err);
+      rawRows = FALLBACK_LINES;
+    }
+
+    buildCatalog(rawRows);
+  }
+
+  function buildCatalog(rows) {
+    const map = new Map();
+
+    rows.forEach(([eco, fullName, pgn]) => {
+      const moves = pgn.replace(/\d+\.+\s*/g, '').trim().split(/\s+/).filter(Boolean);
+      if (moves.length < 2) return; // Need at least 1 move for White and 1 for Black
+
+      let familyName = fullName.trim();
+      let varName = 'Основная линия';
+
+      // Extract London System cleanly as its own top-level opening if tagged inside Queen's Pawn Game
+      if (fullName.includes('London System')) {
+        familyName = 'London System';
+        varName = fullName.replace(/^.*London System:?\s*/, '').trim() || 'Основная линия';
+      } else {
+        const colonIdx = fullName.indexOf(':');
+        if (colonIdx !== -1) {
+          familyName = fullName.slice(0, colonIdx).trim();
+          varName = fullName.slice(colonIdx + 1).trim();
+        }
+      }
+
+      if (!map.has(familyName)) {
+        map.set(familyName, {
+          name: familyName,
+          ruName: RU_NAMES[familyName] || familyName,
+          firstMove: moves[0],
+          variations: [],
+          seenPgn: new Set()
+        });
+      }
+
+      const fam = map.get(familyName);
+      const key = moves.join(' ');
+      if (fam.seenPgn.has(key)) return;
+      fam.seenPgn.add(key);
+
+      fam.variations.push({
+        id: `${eco}_${familyName}_${varName}_${moves.length}`,
+        eco,
+        familyName,
+        ruFamilyName: RU_NAMES[familyName] || familyName,
+        variation: varName,
+        moves,
+        pgn
+      });
+    });
+
+    allFamilies = Array.from(map.values()).map(f => {
+      delete f.seenPgn;
+      // Sort variations: shorter/main lines first, then alphabetically
+      f.variations.sort((a, b) => a.moves.length - b.moves.length || a.variation.localeCompare(b.variation));
+      return f;
+    });
+
+    // Rank by popularity: known Russian-translated classics + total variation count
+    allFamilies.sort((a, b) => {
+      const boostA = RU_NAMES[a.name] ? 40 : 0;
+      const boostB = RU_NAMES[b.name] ? 40 : 0;
+      return (b.variations.length + boostB) - (a.variations.length + boostA);
+    });
+
+    top100Families = allFamilies.slice(0, 100);
+    renderOpeningsList();
+
+    // Select Caro-Kann or Italian or first available opening by default
+    const starter = top100Families.find(f => f.name === 'Italian Game') || top100Families[0];
+    if (starter) selectFamily(starter, 0);
+  }
+
+  // ===== 5. CATALOG & VARIATIONS UI =====
+  function getFilteredFamilies() {
+    const source = scopeFilter === 'top100' ? top100Families : allFamilies;
+    const q = searchQuery.trim().toLowerCase();
+
+    return source.filter(f => {
+      if (firstMoveFilter !== 'all') {
+        if (firstMoveFilter === 'other') {
+          if (['e4', 'd4', 'c4', 'Nf3'].includes(f.firstMove)) return false;
+        } else if (f.firstMove !== firstMoveFilter) {
+          return false;
+        }
+      }
+      if (!q) return true;
+      return f.name.toLowerCase().includes(q) ||
+             f.ruName.toLowerCase().includes(q) ||
+             f.variations.some(v => v.variation.toLowerCase().includes(q));
+    });
+  }
+
+  function renderOpeningsList() {
+    const container = document.getElementById('openingsList');
+    const list = getFilteredFamilies();
+
+    if (!list.length) {
+      container.innerHTML = '<div class="loading-box">Ничего не найдено</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(fam => {
+      const learnedCount = fam.variations.filter(v => progress.learned[v.id]).length;
+      const el = document.createElement('div');
+      el.className = 'opening-item' + (selectedFamily && selectedFamily.name === fam.name ? ' active' : '');
+      el.innerHTML = `
+        <div class="opening-title-ru">
+          <span>${escapeHtml(fam.ruName)}</span>
+          <span class="badge ${learnedCount > 0 ? 'done' : ''}">${learnedCount}/${fam.variations.length}</span>
+        </div>
+        <div class="opening-title-en">${fam.ruName !== fam.name ? escapeHtml(fam.name) + ' · ' : ''}1. ${fam.firstMove}</div>
+      `;
+      el.addEventListener('click', () => {
+        selectFamily(fam, 0);
+        if (mode === 'quiz') setMode('study');
+      });
+      container.appendChild(el);
+    });
+  }
+
+  function renderVariationsList() {
+    const listEl = document.getElementById('variationsList');
+    if (!selectedFamily) return;
+
+    document.getElementById('varCountBadge').textContent = selectedFamily.variations.length;
+    listEl.innerHTML = '';
+
+    selectedFamily.variations.forEach((v, idx) => {
+      const isLearned = !!progress.learned[v.id];
+      const el = document.createElement('div');
+      el.className = 'var-item' + (selectedVar && selectedVar.id === v.id ? ' active' : '');
+      el.innerHTML = `
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:600;">${escapeHtml(v.variation)}</div>
+          <div class="var-moves-preview">${escapeHtml(v.pgn)}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="badge">${v.moves.length} пх</span>
+          ${isLearned ? '<span class="check-mark" title="Выучено">✓</span>' : ''}
+        </div>
+      `;
+      el.addEventListener('click', () => {
+        selectVariation(v);
+      });
+      listEl.appendChild(el);
+    });
+  }
+
+  function selectFamily(fam, varIndex = 0) {
+    selectedFamily = fam;
+    renderOpeningsList();
+    renderVariationsList();
+    selectVariation(fam.variations[varIndex] || fam.variations[0]);
+  }
+
+  function selectVariation(v) {
+    stopTimers();
+    selectedVar = v;
+    parsedSteps = [];
+    const temp = new Chess();
+    for (const san of v.moves) {
+      const mv = temp.move(san);
+      if (!mv) break;
+      parsedSteps.push({ from: mv.from, to: mv.to, san: mv.san });
+    }
+
+    document.getElementById('ecoTag').textContent = v.eco;
+    document.getElementById('curOpeningName').textContent = v.ruFamilyName + (v.ruFamilyName !== v.familyName ? ` (${v.familyName})` : '');
+    document.getElementById('curVarName').textContent = v.variation;
+
+    renderVariationsList();
+
+    if (mode === 'study') {
+      resetToStep(0);
+      showStudyHintArrow();
+      setStatus('Листай ходы кнопками или стрелками ← → на клавиатуре', '');
+    } else if (mode === 'practice') {
+      startPracticeLine();
+    }
+  }
+
+  // ===== 6. BOARD RENDERING & INTERACTION =====
+  function renderBoard() {
+    const grid = document.getElementById('boardGrid');
+    grid.innerHTML = '';
+
+    const boardState = chess.board();
+    const lastMove = chess.history({ verbose: true }).slice(-1)[0];
+    const legalTargets = selectedSquare
+      ? chess.moves({ square: selectedSquare, verbose: true }).map(m => m.to)
+      : [];
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const boardRow = boardOrientation === 'w' ? r : 7 - r;
+        const boardCol = boardOrientation === 'w' ? c : 7 - c;
+        const fileChar = String.fromCharCode(97 + boardCol);
+        const rankNum = 8 - boardRow;
+        const sqName = fileChar + rankNum;
+
+        const sqEl = document.createElement('div');
+        const isLight = (boardRow + boardCol) % 2 === 0;
+        sqEl.className = 'sq ' + (isLight ? 'light' : 'dark');
+        sqEl.dataset.sq = sqName;
+
+        if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) {
+          sqEl.classList.add('last-move');
+        }
+        if (selectedSquare === sqName) {
+          sqEl.classList.add('selected');
+        }
+
+        if (c === 0) {
+          const rankSpan = document.createElement('span');
+          rankSpan.className = 'coord-rank';
+          rankSpan.textContent = rankNum;
+          sqEl.appendChild(rankSpan);
+        }
+        if (r === 7) {
+          const fileSpan = document.createElement('span');
+          fileSpan.className = 'coord-file';
+          fileSpan.textContent = fileChar;
+          sqEl.appendChild(fileSpan);
+        }
+
+        const piece = boardState[boardRow][boardCol];
+        if (piece) {
+          const code = piece.color + piece.type.toUpperCase();
+          const img = document.createElement('img');
+          img.className = 'piece-img';
+          img.src = `https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/${code}.svg`;
+          img.alt = code;
+          img.onerror = function() {
+            this.remove();
+            const span = document.createElement('span');
+            span.className = 'piece-fallback ' + piece.color;
+            span.textContent = PIECE_UNICODE[code];
+            sqEl.appendChild(span);
+          };
+          sqEl.appendChild(img);
+        }
+
+        if (legalTargets.includes(sqName)) {
+          const mark = document.createElement('div');
+          mark.className = piece ? 'sq-ring' : 'sq-dot';
+          sqEl.appendChild(mark);
+        }
+
+        sqEl.addEventListener('click', () => handleSquareClick(sqName));
+        grid.appendChild(sqEl);
+      }
+    }
+
+    renderArrow();
+    renderMovesNotation();
+    document.getElementById('stepCounter').textContent = `${currentStep} / ${parsedSteps.length}`;
+  }
+
+  function sqToCoords(sq) {
+    const file = sq.charCodeAt(0) - 97;
+    const rank = parseInt(sq[1], 10) - 1;
+    const col = boardOrientation === 'w' ? file : 7 - file;
+    const row = boardOrientation === 'w' ? 7 - rank : rank;
+    return { x: col * 100 + 50, y: row * 100 + 50 };
+  }
+
+  function renderArrow() {
+    const svg = document.getElementById('arrowLayer');
+    svg.querySelectorAll('line').forEach(l => l.remove());
+    if (!hintArrow) return;
+
+    const p1 = sqToCoords(hintArrow.from);
+    const p2 = sqToCoords(hintArrow.to);
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+
+    const x1 = p1.x + ux * 16;
+    const y1 = p1.y + uy * 16;
+    const x2 = p2.x - ux * 22;
+    const y2 = p2.y - uy * 22;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', hintArrow.color === 'green' ? 'rgba(34, 197, 94, 0.85)' : 'rgba(59, 130, 246, 0.85)');
+    line.setAttribute('stroke-width', '15');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('marker-end', hintArrow.color === 'green' ? 'url(#arrowhead-green)' : 'url(#arrowhead-blue)');
+    svg.appendChild(line);
+  }
+
+  function renderMovesNotation() {
+    const box = document.getElementById('movesBox');
+    box.innerHTML = '';
+
+    parsedSteps.forEach((st, idx) => {
+      if (idx % 2 === 0) {
+        const num = document.createElement('span');
+        num.className = 'move-num';
+        num.textContent = `${idx / 2 + 1}.`;
+        box.appendChild(num);
+      }
+
+      const tok = document.createElement('span');
+      const hideInPractice = mode === 'practice' && idx >= currentStep;
+      tok.className = 'move-token' +
+        (idx === currentStep - 1 ? ' active' : '') +
+        (hideInPractice ? ' hidden-move' : '');
+      tok.textContent = st.san;
+
+      if (mode === 'study') {
+        tok.addEventListener('click', () => {
+          stopAutoplay();
+          resetToStep(idx + 1);
+          showStudyHintArrow();
+        });
+      }
+      box.appendChild(tok);
+    });
+  }
+
+  function flashSquare(sqName, cls) {
+    const el = document.querySelector(`.sq[data-sq="${sqName}"]`);
+    if (!el) return;
+    el.classList.remove('flash-err', 'flash-ok');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  // ===== 7. STUDY MODE =====
+  function resetToStep(targetStep) {
+    chess.reset();
+    const clamped = Math.max(0, Math.min(targetStep, parsedSteps.length));
+    for (let i = 0; i < clamped; i++) {
+      chess.move(parsedSteps[i].san);
+    }
+    currentStep = clamped;
+    selectedSquare = null;
+    renderBoard();
+  }
+
+  function showStudyHintArrow() {
+    if (mode === 'study' && currentStep < parsedSteps.length) {
+      hintArrow = { from: parsedSteps[currentStep].from, to: parsedSteps[currentStep].to, color: 'blue' };
+    } else {
+      hintArrow = null;
+    }
+    renderArrow();
+  }
+
+  function toggleAutoplay() {
+    if (autoplayTimer) {
+      stopAutoplay();
+      return;
+    }
+    if (currentStep >= parsedSteps.length) resetToStep(0);
+    document.getElementById('btnAutoplay').textContent = '⏸ Пауза';
+    autoplayTimer = setInterval(() => {
+      if (currentStep < parsedSteps.length) {
+        chess.move(parsedSteps[currentStep].san);
+        currentStep++;
+        playTone('move');
+        showStudyHintArrow();
+        renderBoard();
+      } else {
+        stopAutoplay();
+      }
+    }, 850);
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+    document.getElementById('btnAutoplay').textContent = '▶ Авто';
+  }
+
+  // ===== 8. PRACTICE MODE (DRILL) =====
+  function startPracticeLine() {
+    stopTimers();
+    chess.reset();
+    currentStep = 0;
+    selectedSquare = null;
+    hintArrow = null;
+    hadMistakeInLine = false;
+    boardOrientation = playerColor;
+    renderBoard();
+    setStatus(`Твой ход (${playerColor === 'w' ? 'белые' : 'черные'}) — повтори вариацию!`, '');
+    checkOpponentTurn();
+  }
+
+  function checkOpponentTurn() {
+    if (currentStep >= parsedSteps.length) {
+      completePracticeLine();
+      return;
+    }
+    const turnColor = (currentStep % 2 === 0) ? 'w' : 'b';
+    if (turnColor !== playerColor) {
+      setStatus('Ход соперника...', '');
+      opponentTimer = setTimeout(() => {
+        const mv = parsedSteps[currentStep];
+        chess.move(mv.san);
+        currentStep++;
+        playTone('move');
+        renderBoard();
+        if (currentStep >= parsedSteps.length) {
+          completePracticeLine();
+        } else {
+          setStatus(`Твой ход! (${playerColor === 'w' ? 'белые' : 'черные'})`, '');
+        }
+      }, 360);
+    } else {
+      setStatus(`Твой ход! (${playerColor === 'w' ? 'белые' : 'черные'})`, '');
+    }
+  }
+
+  function handleSquareClick(sqName) {
+    if (mode !== 'practice') return;
+    if (currentStep >= parsedSteps.length) return;
+    if (chess.turn() !== playerColor) return;
+
+    const piece = chess.get(sqName);
+
+    // Selecting own piece
+    if (piece && piece.color === playerColor) {
+      selectedSquare = (selectedSquare === sqName) ? null : sqName;
+      renderBoard();
+      return;
+    }
+
+    if (!selectedSquare) return;
+
+    // Check if move is legal in chess
+    const legal = chess.moves({ square: selectedSquare, verbose: true }).find(m => m.to === sqName);
+    if (!legal) {
+      selectedSquare = null;
+      renderBoard();
+      return;
+    }
+
+    // Check against theory
+    const expected = parsedSteps[currentStep];
+    if (selectedSquare === expected.from && sqName === expected.to) {
+      chess.move(expected.san);
+      currentStep++;
+      selectedSquare = null;
+      hintArrow = null;
+      playTone('move');
+      renderBoard();
+      flashSquare(sqName, 'flash-ok');
+      checkOpponentTurn();
+    } else {
+      hadMistakeInLine = true;
+      progress.streak = 0;
+      saveProgress();
+      playTone('error');
+      selectedSquare = null;
+      renderBoard();
+      flashSquare(sqName, 'flash-err');
+      setStatus('Не по теории! Попробуй другой ход или нажми «Подсказка».', 'err');
+    }
+  }
+
+  function completePracticeLine() {
+    playTone('success');
+    if (!hadMistakeInLine && selectedVar) {
+      progress.learned[selectedVar.id] = true;
+      progress.streak = (progress.streak || 0) + 1;
+      saveProgress();
+      renderOpeningsList();
+      renderVariationsList();
+      setStatus('Идеально! Вариация пройдена без ошибок ✓', 'ok');
+    } else {
+      setStatus('Вариация пройдена! Повтори без ошибок, чтобы закрепить.', 'ok');
+    }
+  }
+
+  function nextPracticeVariation() {
+    if (!selectedFamily) return;
+    const vars = selectedFamily.variations;
+    if (!practiceMix) {
+      const idx = vars.findIndex(v => v.id === selectedVar.id);
+      const next = vars[(idx + 1) % vars.length];
+      selectVariation(next);
+    } else {
+      // Pick random unlearned variation from this family, or any random one
+      const unlearned = vars.filter(v => !progress.learned[v.id] && v.id !== selectedVar.id);
+      const pool = unlearned.length ? unlearned : vars;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      selectVariation(pick);
+    }
+  }
+
+  // ===== 9. QUIZ MODE ("Угадай название") =====
+  function startQuizQuestion() {
+    stopTimers();
+    quizAnswered = false;
+    hintArrow = null;
+    boardOrientation = 'w';
+
+    const pool = top100Families.length >= 4 ? top100Families : allFamilies;
+    if (pool.length < 4) return;
+
+    // Pick 4 distinct openings
+    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 4);
+    const correctFam = shuffled[0];
+    const pickedVar = correctFam.variations[Math.floor(Math.random() * Math.min(correctFam.variations.length, 6))];
+
+    quizTarget = { fam: correctFam, variation: pickedVar };
+    selectedVar = pickedVar;
+
+    parsedSteps = [];
+    const tmp = new Chess();
+    for (const san of pickedVar.moves) {
+      const mv = tmp.move(san);
+      if (!mv) break;
+      parsedSteps.push({ from: mv.from, to: mv.to, san: mv.san });
+    }
+
+    const options = shuffled.sort(() => Math.random() - 0.5);
+    const optionsEl = document.getElementById('quizOptions');
+    optionsEl.innerHTML = '';
+
+    options.forEach(fam => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = `<strong>${escapeHtml(fam.ruName)}</strong>` +
+        (fam.ruName !== fam.name ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">${escapeHtml(fam.name)}</div>` : '');
+      btn.addEventListener('click', () => handleQuizAnswer(btn, fam));
+      optionsEl.appendChild(btn);
+    });
+
+    document.getElementById('quizHintMoves').textContent = `Ходы: ${pickedVar.pgn}`;
+    setStatus('Смотри на доску и выбери название дебюта!', '');
+    animateQuizMoves();
+  }
+
+  function animateQuizMoves() {
+    stopTimers();
+    chess.reset();
+    currentStep = 0;
+    renderBoard();
+
+    quizTimer = setInterval(() => {
+      if (currentStep < parsedSteps.length) {
+        chess.move(parsedSteps[currentStep].san);
+        currentStep++;
+        playTone('move');
+        renderBoard();
+      } else {
+        clearInterval(quizTimer);
+        quizTimer = null;
+      }
+    }, 450);
+  }
+
+  function handleQuizAnswer(btn, chosenFam) {
+    if (quizAnswered) return;
+    quizAnswered = true;
+
+    const allBtns = document.querySelectorAll('.quiz-option');
+    allBtns.forEach(b => b.disabled = true);
+
+    if (chosenFam.name === quizTarget.fam.name) {
+      btn.classList.add('correct');
+      progress.streak = (progress.streak || 0) + 1;
+      saveProgress();
+      playTone('success');
+      setStatus(`Верно! Это ${quizTarget.fam.ruName} (${quizTarget.variation.variation})`, 'ok');
+    } else {
+      btn.classList.add('wrong');
+      progress.streak = 0;
+      saveProgress();
+      playTone('error');
+      allBtns.forEach(b => {
+        if (b.textContent.includes(quizTarget.fam.ruName)) b.classList.add('correct');
+      });
+      setStatus(`Неверно. Правильный ответ: ${quizTarget.fam.ruName}`, 'err');
+    }
+  }
+
+  // ===== 10. MODE SWITCHING & HELPERS =====
+  function setMode(newMode) {
+    stopTimers();
+    mode = newMode;
+    hintArrow = null;
+
+    document.querySelectorAll('.mode-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.mode === newMode);
+    });
+
+    document.getElementById('studyControls').style.display = newMode === 'study' ? 'flex' : 'none';
+    document.getElementById('practiceControls').style.display = newMode === 'practice' ? 'flex' : 'none';
+    document.getElementById('quizControls').style.display = newMode === 'quiz' ? 'flex' : 'none';
+
+    document.getElementById('infoCard').style.display = newMode === 'quiz' ? 'none' : 'block';
+    document.getElementById('variationsCard').style.display = newMode === 'quiz' ? 'none' : 'flex';
+    document.getElementById('practiceExtra').style.display = newMode === 'practice' ? 'flex' : 'none';
+    document.getElementById('quizPanel').classList.toggle('visible', newMode === 'quiz');
+
+    if (newMode === 'study' && selectedVar) {
+      selectVariation(selectedVar);
+    } else if (newMode === 'practice' && selectedVar) {
+      selectVariation(selectedVar);
+    } else if (newMode === 'quiz') {
+      startQuizQuestion();
+    }
+  }
+
+  function stopTimers() {
+    stopAutoplay();
+    if (opponentTimer) { clearTimeout(opponentTimer); opponentTimer = null; }
+    if (quizTimer) { clearInterval(quizTimer); quizTimer = null; }
+  }
+
+  function setStatus(text, type) {
+    const banner = document.getElementById('statusBanner');
+    banner.className = 'status-banner' + (type ? ' ' + type : '');
+    document.getElementById('statusText').textContent = text;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // ===== 11. EVENT LISTENERS =====
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    renderOpeningsList();
+  });
+
+  document.querySelectorAll('#scopeFilters .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#scopeFilters .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      scopeFilter = chip.dataset.scope;
+      renderOpeningsList();
+    });
+  });
+
+  document.querySelectorAll('#moveFilters .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#moveFilters .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      firstMoveFilter = chip.dataset.first;
+      renderOpeningsList();
+    });
+  });
+
+  // Study controls
+  document.getElementById('btnStart').addEventListener('click', () => { stopAutoplay(); resetToStep(0); showStudyHintArrow(); });
+  document.getElementById('btnPrev').addEventListener('click', () => { stopAutoplay(); resetToStep(currentStep - 1); showStudyHintArrow(); });
+  document.getElementById('btnNext').addEventListener('click', () => {
+    stopAutoplay();
+    if (currentStep < parsedSteps.length) {
+      chess.move(parsedSteps[currentStep].san);
+      currentStep++;
+      playTone('move');
+      showStudyHintArrow();
+      renderBoard();
+    }
+  });
+  document.getElementById('btnEnd').addEventListener('click', () => { stopAutoplay(); resetToStep(parsedSteps.length); showStudyHintArrow(); });
+  document.getElementById('btnAutoplay').addEventListener('click', toggleAutoplay);
+  document.getElementById('btnFlipStudy').addEventListener('click', () => {
+    boardOrientation = boardOrientation === 'w' ? 'b' : 'w';
+    renderBoard();
+  });
+  document.getElementById('btnGoPractice').addEventListener('click', () => setMode('practice'));
+
+  // Practice controls
+  document.getElementById('btnColorW').addEventListener('click', () => {
+    playerColor = 'w';
+    document.getElementById('btnColorW').classList.add('active');
+    document.getElementById('btnColorB').classList.remove('active');
+    startPracticeLine();
+  });
+  document.getElementById('btnColorB').addEventListener('click', () => {
+    playerColor = 'b';
+    document.getElementById('btnColorB').classList.add('active');
+    document.getElementById('btnColorW').classList.remove('active');
+    startPracticeLine();
+  });
+  document.getElementById('btnHint').addEventListener('click', () => {
+    if (mode === 'practice' && currentStep < parsedSteps.length) {
+      hintArrow = { from: parsedSteps[currentStep].from, to: parsedSteps[currentStep].to, color: 'green' };
+      renderArrow();
+    }
+  });
+  document.getElementById('btnRetry').addEventListener('click', startPracticeLine);
+  document.getElementById('btnNextVar').addEventListener('click', nextPracticeVariation);
+
+  document.getElementById('btnScopeSingle').addEventListener('click', () => {
+    practiceMix = false;
+    document.getElementById('btnScopeSingle').classList.add('active');
+    document.getElementById('btnScopeMix').classList.remove('active');
+  });
+  document.getElementById('btnScopeMix').addEventListener('click', () => {
+    practiceMix = true;
+    document.getElementById('btnScopeMix').classList.add('active');
+    document.getElementById('btnScopeSingle').classList.remove('active');
+  });
+
+  // Quiz controls
+  document.getElementById('btnQuizReplay').addEventListener('click', animateQuizMoves);
+  document.getElementById('btnQuizNext').addEventListener('click', startQuizQuestion);
+
+  // Sound toggle
+  document.getElementById('btnSound').addEventListener('click', e => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+
+  // Keyboard arrows in Study mode
+  window.addEventListener('keydown', e => {
+    if (mode !== 'study' || document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') document.getElementById('btnNext').click();
+    if (e.key === 'ArrowLeft') document.getElementById('btnPrev').click();
+  });
+
+  // Init
+  updateStatsUI();
+  renderBoard();
+  loadDatabase();
+})();
+</script>
+</body>
+</html>
